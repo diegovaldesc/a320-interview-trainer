@@ -1481,6 +1481,23 @@ NACELLE'S quede con su apóstrofo y que los dos ids nuevos existan.
 
 Mutación: con una barra invertida de nuevo en esa alternativa, DGAC-15 falla.
 
+## 33. Banco DGAC: Landing gear, lights and doors revisada (DGAC-16, 2026-12-01, 1.55.0)
+
+Las 72 preguntas se revisaron con las reglas de la sección 20 y la redacción de la sección 28. Ninguna
+cambia de clave. Los grupos de MSN se cruzaron con la tabla de aviones: el steering con Green es de los
+MSN 01143 al 02321 (A319 y A320 con IAE V2500); una sola botella de oxígeno de tripulación es de todos
+los aviones con CFM56 o IAE V2500 (más el MSN 06286), y dos botellas de los demás A320neo y A321neo. La
+explicación de la iluminación en emergencia decía «solo las dos columnas izquierdas», que es la
+alternativa D, aunque la clave es la C; se corrigió. Lo que no está en los documentos (detalles de la luz
+del tobogán, extintor, fin del oxígeno del PBE) se dice así.
+
+**DGAC-16** revisa:
+- que las 72 estén revisadas, con fuente real, sin manuales ni el examen en la explicación y sin cambios de clave;
+- la iluminación en emergencia (la explicación no contradice la clave);
+- el oxígeno de tripulación y el steering explicados por avión, y el mínimo de oxígeno como tabla.
+
+Mutación: con la explicación anterior de la iluminación en emergencia, DGAC-16 falla.
+
 ## Límite explícito de esta batería
 
 Todo lo anterior prueba que el *motor de coincidencia de palabras/frases* se

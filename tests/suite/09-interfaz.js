@@ -233,7 +233,20 @@
     eq(mal.length,0,"preguntas con barra invertida: "+mal.map(function(q){return q.q}).join(" | ").slice(0,200));
     var n=sec.find(function(q){return q.q.indexOf("ANTI-ICE AND THE ICING PROTECTION")===0});ok(n&&n.options[0]==="THE ENGINE NACELLE'S AND THREE OUTBOARD WING SLATS.","la alternativa queda con su apostrofo");
     ["dgac_bank:sd8kdp","dgac_bank:1r4cgua"].forEach(function(k){ok(findById(QID_RENAMES[k]),"el id nuevo existe: "+k)});
+  });  T("8 DGAC-16 Landing gear, lights and doors revisada: todas con fuente, la luz de emergencia sin contradecir la clave, el oxigeno y el steering explicados por avion",function(){
+    reset();var sec=rawPool(DGAC_KEY+"|Landing gear, lights and doors");eq(sec.length,72,"72 preguntas");
+    eq(sec.filter(function(q){return !q.fcom_review}).length,0,"todas revisadas");
+    eq(sec.filter(function(q){return /FCOM|FCTM|DSC-|PRO-[A-Z]|LIM-|PDF|§|respuesta verificada|[Ee]l manual|examen|mayor parte/.test(q.expl)}).length,0,"ninguna explicacion nombra un manual ni el examen");
+    eq(sec.filter(function(q){return /^Examen/.test(q.src)}).length,0,"ninguna fuente queda solo como examen");
+    eq(sec.filter(function(q){return q.exam_key!==undefined}).length,0,"ninguna cambia de clave");
+    function by(s){return sec.find(function(q){return q.q.indexOf(s)===0})}
+    var l=by("WHAT COCKPIT LIGHTING IS AVAILABLE");ok(l&&l.options[l.correct].indexOf("LEFT TWO COLUMNS")<0&&!/dos columnas izquierdas/.test(l.expl)&&/domo derecha/.test(l.expl),"luces en emergencia: la explicacion no contradice la clave");
+    var o=by("HOW IS CREW OXYGEN PROVIDE");ok(o&&/CFM56 o IAE V2500/.test(o.expl)&&/dos botellas/.test(o.expl),"oxigeno de tripulacion: una botella o dos segun el avion");
+    var s=by("WHICH HYDRAULIC SYSTEM SUPPLIES PRESSURE TO THE NOSE WHEEL STEERING");ok(s&&/02321/.test(s.expl)&&/02572/.test(s.expl),"steering: Green o Yellow segun el MSN");
+    var p=by("WHAT IS CREW OXYGEN MINUMUM PRESSURE");ok(p&&/tabla/.test(p.expl)&&/temperatura/.test(p.expl),"oxigeno: 1500 psi es el recuadro, el minimo sale de la tabla");
+    reset();
   });
+
 
 
 

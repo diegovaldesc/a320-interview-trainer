@@ -1498,6 +1498,20 @@ del tobogán, extintor, fin del oxígeno del PBE) se dice así.
 
 Mutación: con la explicación anterior de la iluminación en emergencia, DGAC-16 falla.
 
+## 34. Banco DGAC completo revisado (DGAC-17, 2026-12-01, 1.55.1)
+
+Con la pregunta de los DMC (Autoflight and FMS), la última que quedaba con la fuente antigua, las 573
+preguntas DGAC tienen revisión, explicación y una línea Source con la parte del manual. La de los DMC
+depende del MSN: en los MSN 01143 al 02321 los DMC generan las imágenes; desde el MSN 02572 las generan
+las pantallas.
+
+**DGAC-17** revisa que ninguna pregunta DGAC quede sin revisión, sin explicación o con la fuente antigua
+(«Examen…»), y que ninguna explicación nombre un manual. La única excepción es la del horizonte standby
+(minutos con falla eléctrica total): el dato no está en los documentos de APP, la explicación lo dice y
+no muestra línea Source.
+
+Mutación: con la pregunta de los DMC sin revisión, DGAC-17 falla.
+
 ## Límite explícito de esta batería
 
 Todo lo anterior prueba que el *motor de coincidencia de palabras/frases* se

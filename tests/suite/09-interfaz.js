@@ -245,7 +245,15 @@
     var s=by("WHICH HYDRAULIC SYSTEM SUPPLIES PRESSURE TO THE NOSE WHEEL STEERING");ok(s&&/02321/.test(s.expl)&&/02572/.test(s.expl),"steering: Green o Yellow segun el MSN");
     var p=by("WHAT IS CREW OXYGEN MINUMUM PRESSURE");ok(p&&/tabla/.test(p.expl)&&/temperatura/.test(p.expl),"oxigeno: 1500 psi es el recuadro, el minimo sale de la tabla");
     reset();
+  });  T("8 DGAC-17 todo el banco DGAC queda revisado: cada pregunta tiene explicacion, fuente real y ninguna explicacion nombra un manual",function(){
+    var all=rawPool(DGAC_KEY);eq(all.length,573,"573 preguntas DGAC");
+    var sin=all.filter(function(q){var sinDoc=/sin respaldo/.test(q.src)&&/no aparece en la documentación del fabricante/.test(q.expl);return !q.fcom_review||!q.expl||(!sinDoc&&(/^Examen/.test(q.src)||!dgacSourceLabel(q)))});
+    eq(all.filter(function(q){return /sin respaldo/.test(q.src)}).length,1,"una sola sin respaldo en los documentos (el horizonte standby), dicho en la explicacion");
+    eq(sin.length,0,"sin revisar o sin fuente: "+sin.map(function(q){return q.q}).join(" | ").slice(0,200));
+    eq(all.filter(function(q){return /FCOM|FCTM|DSC-|PRO-[A-Z]|PDF|§|respuesta verificada/.test(q.expl)}).length,0,"ninguna explicacion nombra un manual");
+    var d=all.find(function(q){return q.q.indexOf("THE THREE DISPLAY MANAGEMENT COMPUTERS")===0});ok(d&&/02321/.test(d.expl)&&/02572/.test(d.expl)&&/DSC-31-05-30/.test(d.src),"los DMC, la ultima revisada, por MSN y con fuente");
   });
+
 
 
 

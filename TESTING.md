@@ -1455,6 +1455,20 @@ encendido continuo con el engine anti-ice es de todos los IAE V2500. Las explica
 
 Mutación: con la explicación anterior («A320neo», sin nombrar el PW1100G), DGAC-14 falla.
 
+## 31. Modo estudio con revisión final y Mistakes only (REV-05, 2026-12-01, 1.53.0)
+
+Pedido de Diego: el modo estudio del banco (y el repaso de errores o de guardadas) termina en la misma
+pantalla de resultados que una prueba: porcentaje, revisión de cada pregunta con todas sus alternativas,
+la elegida y la correcta, y **Mistakes only**, que repite solo las erradas como práctica (no cuenta en
+las estadísticas). No hay Try again en estudio. Las respuestas del estudio se siguen contando una vez,
+al contestar; terminar no las cuenta de nuevo. Una pregunta suelta (abierta desde la búsqueda o desde My
+mistakes) sigue terminando con «Finish», sin pantalla de resultados.
+
+**REV-05** recorre una sesión de estudio de tres preguntas con una errada, revisa la pantalla final,
+repite la errada con Mistakes only y comprueba que la pregunta suelta no cambió.
+
+Mutación: con el estudio terminando como antes (vuelta a la materia), REV-05 falla.
+
 ## Límite explícito de esta batería
 
 Todo lo anterior prueba que el *motor de coincidencia de palabras/frases* se

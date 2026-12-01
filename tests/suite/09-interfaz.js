@@ -258,7 +258,30 @@
     eq(mal.length,0,"explicaciones que se apoyan en el examen o en el avion actual: "+mal.join(" | ").slice(0,300));
     var e=SYSTEMS[DGAC_KEY].questions.find(function(q){return /^THE NORMAL MODE TO SET THRUST IS/.test(q.q)});
     ok(/Se marca EPR/.test(e.expl)&&/CFM56 o PW1100G la respuesta sería N1/.test(e.expl),"EPR: se dice por que se marca y que con otros motores seria N1");
+  });  T("8 REV-05 el modo estudio termina con la revision de correctas e incorrectas y Mistakes only repite solo las erradas, como practica",function(){
+    reset();var k=Object.keys(SYSTEMS).find(function(x){return !isDgacKey(x)&&rawPool(x).length>=3});currentSystemKey=k;
+    var three=rawPool(k).slice(0,3);startTechnical("study",three);
+    var bad=(session.questions[0].correct+1)%session.questions[0].options.length;
+    selectOption(bad);nextQuestion();selectOption(session.questions[1].correct);nextQuestion();
+    eq(byId("nextBtn").textContent,"See results","la ultima dice See results");
+    selectOption(session.questions[2].correct);
+    var stats=JSON.stringify(appState.stats);nextQuestion();
+    ok(!byId("results").classList.contains("hidden"),"se abre la pantalla de resultados");
+    eq(byId("resultRaw").textContent,"2 / 3","2 de 3");
+    eq(JSON.stringify(appState.stats),stats,"terminar no vuelve a contar las respuestas");
+    var d=byId("review").querySelectorAll("details");eq(d.length,3,"una por pregunta");ok(d[0].open&&!d[1].open,"la errada abierta");
+    ok(d[0].querySelector(".ropt.wrong")&&d[0].querySelector(".ropt.right"),"la marcada y la correcta");
+    ok(byId("retrySessionBtn").classList.contains("hidden"),"sin Try again en estudio");ok(!byId("retryWrongBtn").disabled,"Mistakes only disponible");
+    ok(/1 question to review/.test(byId("resultSummary").textContent),"el resumen dice cuantas revisar");
+    var id0=session.questions[0]._id;retryWrong();
+    eq(session.questions.length,1,"solo la errada");eq(session.questions[0]._id,id0,"la misma pregunta");ok(session.practice,"es practica");
+    selectOption(session.questions[0].correct);eq(JSON.stringify(appState.stats),stats,"la repeticion no cuenta");
+    nextQuestion();ok(!byId("results").classList.contains("hidden"),"tambien termina con resultados");eq(byId("resultRaw").textContent,"1 / 1","1 de 1");ok(byId("retryWrongBtn").disabled,"sin errores, Mistakes only se apaga");
+    reset();startSingle(rawPool(k)[0]._id);selectOption(session.questions[0].correct);eq(byId("nextBtn").textContent,"Finish","una pregunta suelta sigue con Finish");nextQuestion();ok(byId("results").classList.contains("hidden"),"y no abre resultados");
+    reset();currentSystemKey=null;startQuickTest();for(var i=0;i<session.questions.length;i++)session.answers[i]=session.questions[i].correct;finishTest();ok(!byId("retrySessionBtn").classList.contains("hidden"),"en una prueba Try again sigue visible");
+    reset();
   });
+
 
 
 

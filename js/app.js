@@ -8,7 +8,7 @@ const OPERATIONS_ORDER=["operations_airbus"];
 const INTERVIEW_TECH_KEY="interview_technical";
 const DGAC_KEY="dgac_bank";
 const TEST_SIZE=20, INTERVIEW_SIZE=10;
-const APP_VERSION="1.52.0";
+const APP_VERSION="1.53.0";
 const BANK_VERSION="2026.10.05 · DGAC 573";
 const STATE_SCHEMA=1;
 const LETTERS="ABCDEFGH".split("");
@@ -460,7 +460,7 @@ function runSearch(v){
 }
 function clearSearch(){clearTimeout(searchDebounceTimer);const i=$("searchInput");i.value="";runSearch("");i.focus()}
 function findById(id){return allLookupPool().find(q=>q._id===id)}
-function startSingle(id){const q=findById(id);if(!q)return;currentSystemKey=q._sys;startTechnical("study",[q])}
+function startSingle(id){const q=findById(id);if(!q)return;currentSystemKey=q._sys;startTechnical("study",[q],{single:true})}
 function startQuickTest(){currentSystemKey=null;startTechnical("test")}
 function startWeakSession(k=null){
   const p=weakQuestions(k);if(!p.length){toast("No mistakes saved yet");return}
@@ -505,7 +505,7 @@ function startTechnical(type,provided=null,opts={}){
   else if(type==="study"&&!provided&&!isDgacKey(currentSystemKey))pool=shuffle(pool);
   else if(type==="weak"||type==="saved")pool=shuffle(pool);
   if(!pool.length){toast("No questions available");return}
-  session={type,systemKey:currentSystemKey,questions:pool.map(buildSessionQ),answers:new Array(pool.length).fill(null),index:0,counted:new Array(pool.length).fill(false),completed:false,practice:!!opts.practice};
+  session={type,systemKey:currentSystemKey,questions:pool.map(buildSessionQ),answers:new Array(pool.length).fill(null),index:0,counted:new Array(pool.length).fill(false),completed:false,practice:!!opts.practice,single:!!opts.single};
   show("quiz");renderQuestion();persistResume();
 }
 function persistResume(){
@@ -521,7 +521,7 @@ function persistResume(){
   }else{
     appState.resume={
       mode:"technical",type:session.type,systemKey:session.systemKey,
-      questions:session.questions,answers:session.answers,index:session.index,counted:session.counted,practice:!!session.practice,
+      questions:session.questions,answers:session.answers,index:session.index,counted:session.counted,practice:!!session.practice,single:!!session.single,
       total:session.questions.length,
       label:`${session.type==="test"?"Test":session.type==="weak"?"Mistake review":session.type==="saved"?"Saved":"Study"} · ${systemName(session.systemKey)}`,
       bankFingerprint:BANK_FINGERPRINT
@@ -553,7 +553,7 @@ function resumeSession(){
     answers:Array.isArray(r.answers)?r.answers:new Array(qs.length).fill(null),
     index:Math.min(r.index||0,qs.length-1),
     counted:Array.isArray(r.counted)?r.counted:new Array(qs.length).fill(false),
-    completed:false,practice:!!r.practice
+    completed:false,practice:!!r.practice,single:!!r.single
   };
   show("quiz");renderQuestion();
 }
@@ -606,7 +606,7 @@ function renderQuestion(){
   if(quizNav)quizNav.classList.toggle("single",isTest);
 
   const last=session.index===n-1;
-  $("nextBtn").textContent=last?(isTest?"See results":"Finish"):"Next";
+  $("nextBtn").textContent=last?(isTest||!session.single?"See results":"Finish"):"Next";
   $("nextBtn").disabled=ans===null;
 }
 function renderBookmark(q){const b=$("bookmarkBtn");const on=!!appState.bookmarks[q._id];b.classList.toggle("active",on);b.textContent=on?"★":"☆";b.setAttribute("aria-pressed",on?"true":"false");b.setAttribute("aria-label",on?"Remove from saved":"Save question")}
@@ -685,7 +685,7 @@ function prevQuestion(){if(session.index>0){session.index--;renderQuestion();per
 function nextQuestion(){
   if(session.answers[session.index]===null)return;
   if(session.index<session.questions.length-1){session.index++;renderQuestion();persistResume();return}
-  if(session.type==="test")finishTest();else{session.completed=true;appState.resume=null;saveState();currentSystemKey=session.systemKey;openSystem(currentSystemKey);toast("Session complete")}
+  if(session.type==="test")finishTest();else if(!session.single)finishStudy();else{session.completed=true;appState.resume=null;saveState();currentSystemKey=session.systemKey;openSystem(currentSystemKey);toast("Session complete")}
 }
 function finishTest(){
   if(session.completed)return;
@@ -696,10 +696,27 @@ function finishTest(){
   if(!session.practice&&(!prev||correct>prev.score||session.questions.length!==prev.total))appState.best[key]={score:correct,total:session.questions.length,date:Date.now()};
   saveState();
   const total=session.questions.length,pct=Math.round(correct/total*100),wrong=total-correct;
-  $("resultPct").textContent=pct+"%";$("resultPct").style.color=pct>=90?"var(--green)":pct>=75?"var(--amber)":"var(--red)";$("resultRaw").textContent=`${correct} / ${total}`;
   $("resultSummary").textContent=wrong===0?"Perfect score. Repeat the test in a few days to confirm it sticks.":pct>=90?"Solid level. Review the few mistakes before closing the topic.":pct>=75?"Good level, but some associations still need to settle.":"There are clear gaps. Repeat only the mistakes before taking another test.";
   if(isDgacKey(session.systemKey))$("resultSummary").textContent="DGAC 2018 bank result. It serves as historical practice and doesn't change your accuracy or your weak areas in the FCOM bank.";
   if(session.practice)$("resultSummary").textContent+=" This was a repeat of the same test: it's practice only and doesn't change your statistics.";
+  renderResults(correct);
+}
+/* Modo estudio (y repaso de errores o guardadas): al terminar, la misma pantalla de resultados con la revisión de
+   cada pregunta y «Mistakes only», que repite solo las erradas como práctica (pedido de Diego, 2026-12-01). Las
+   respuestas ya se contaron una por una al contestar; aquí no se cuenta nada más. */
+function finishStudy(){
+  if(session.completed)return;
+  session.completed=true;appState.resume=null;saveState();
+  const total=session.questions.length,correct=session.questions.filter((q,i)=>session.answers[i]===q.correct).length,wrong=total-correct;
+  $("resultSummary").textContent=wrong===0?"Study session complete with no mistakes.":`Study session complete: ${wrong} ${wrong===1?"question":"questions"} to review. Open the ones marked ERROR below, or repeat only the mistakes.`;
+  if(isDgacKey(session.systemKey))$("resultSummary").textContent+=" DGAC 2018 bank: it doesn't change your accuracy or your weak areas in the FCOM bank.";
+  else if(session.practice)$("resultSummary").textContent+=" This was a repeat of your mistakes: it's practice only and doesn't change your statistics.";
+  renderResults(correct);
+}
+function renderResults(correct){
+  const total=session.questions.length,pct=Math.round(correct/total*100),wrong=total-correct;
+  $("resultPct").textContent=pct+"%";$("resultPct").style.color=pct>=90?"var(--green)":pct>=75?"var(--amber)":"var(--red)";$("resultRaw").textContent=`${correct} / ${total}`;
+  $("retrySessionBtn").classList.toggle("hidden",session.type!=="test");
   const bySys={};session.questions.forEach((q,i)=>{const k=q._sys||"general";bySys[k]??={c:0,t:0};bySys[k].t++;if(session.answers[i]===q.correct)bySys[k].c++});
   $("resultBreakdown").innerHTML=Object.entries(bySys).sort((a,b)=>b[1].t-a[1].t).map(([k,v])=>`<span class="breakdown-pill">${esc(systemName(k))} · <b>${v.c}/${v.t}</b></span>`).join("");
   $("retryWrongBtn").disabled=wrong===0;

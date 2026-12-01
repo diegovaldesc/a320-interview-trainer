@@ -186,6 +186,7 @@ main{padding:18px 18px calc(92px + env(safe-area-inset-bottom))}
 .score-circle strong{font:700 34px/1 var(--mono);color:var(--green)}.score-circle span{font:10px var(--mono);color:var(--muted);margin-top:6px}
 .result-summary{color:var(--muted);font-size:13px}
 .result-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 21px}
+.result-actions:has(> .hidden){grid-template-columns:1fr}
 .review details{border:1px solid var(--line);background:var(--panel);border-radius:10px;margin-bottom:8px;overflow:hidden}
 .review details[open]{border-color:var(--line2)}
 .review summary{list-style:none;cursor:pointer;padding:12px 13px;display:flex;gap:9px;align-items:flex-start}

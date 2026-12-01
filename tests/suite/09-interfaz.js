@@ -227,7 +227,14 @@
     var ig=sec.find(function(q){return q.q.indexOf("WHAT HAPPENS WHEN EITHER ENGINE ANTI-ICE IS OPEN")===0});ok(ig&&/IAE V2500/.test(ig.expl)&&/encendido continuo/.test(ig.expl),"encendido continuo solo con IAE V2500");
     var w=sec.find(function(q){return q.q.indexOf("WHAT IS THE SPEED LIMIT TO OPERATE THE WINDSCREEN WIPERS")===0});ok(w&&w.options[w.correct]==="230 KTS."&&/barriendo/.test(w.expl),"wipers 230 kt, mientras barren");
     reset();
+  });  T("8 DGAC-15 ningun texto del banco DGAC muestra una barra invertida sobrante (NACELLE\'S) y los dos enunciados corregidos conservan el progreso",function(){
+    var sec=rawPool(DGAC_KEY),bs=String.fromCharCode(92);
+    var mal=sec.filter(function(q){return (q.q+q.options.join("|")+(q.expl||"")).indexOf(bs)>=0});
+    eq(mal.length,0,"preguntas con barra invertida: "+mal.map(function(q){return q.q}).join(" | ").slice(0,200));
+    var n=sec.find(function(q){return q.q.indexOf("ANTI-ICE AND THE ICING PROTECTION")===0});ok(n&&n.options[0]==="THE ENGINE NACELLE'S AND THREE OUTBOARD WING SLATS.","la alternativa queda con su apostrofo");
+    ["dgac_bank:sd8kdp","dgac_bank:1r4cgua"].forEach(function(k){ok(findById(QID_RENAMES[k]),"el id nuevo existe: "+k)});
   });
+
 
 
   T("8 REV-02 Try again repite la misma prueba (mismas preguntas y orden) como practica que no cuenta en las estadisticas; Mistakes only tampoco cuenta",function(){

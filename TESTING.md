@@ -1469,6 +1469,18 @@ repite la errada con Mistakes only y comprueba que la pregunta suelta no cambió
 
 Mutación: con el estudio terminando como antes (vuelta a la materia), REV-05 falla.
 
+## 32. Banco DGAC sin barras invertidas sobrantes (DGAC-15, 2026-12-01, 1.54.0)
+
+Diez preguntas DGAC mostraban una barra invertida que sobraba antes del apóstrofo («NACELLE\'S»,
+«FAC\'S»), un error de formato del texto, no del examen. Se quitó en enunciados, alternativas y
+citas, con el OK de Diego; el texto queda igual al del examen. Dos de esos enunciados cambian de id, así
+que van en QID_RENAMES para conservar el progreso.
+
+**DGAC-15** revisa que ningún texto del banco DGAC tenga una barra invertida, que la alternativa de
+NACELLE'S quede con su apóstrofo y que los dos ids nuevos existan.
+
+Mutación: con una barra invertida de nuevo en esa alternativa, DGAC-15 falla.
+
 ## Límite explícito de esta batería
 
 Todo lo anterior prueba que el *motor de coincidencia de palabras/frases* se

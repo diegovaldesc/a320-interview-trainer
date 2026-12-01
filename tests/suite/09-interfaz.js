@@ -155,7 +155,7 @@
     eq(sec.filter(function(q){return /FCOM|FCTM|DSC-|PRO-[A-Z]|PDF|§|respuesta verificada/.test(q.expl)}).length,0,"ninguna explicacion nombra un manual");
     eq(sec.filter(function(q){return q.exam_key!==undefined}).length,0,"ninguna cambia de clave");
     function by(s){return sec.find(function(q){return q.q.indexOf(s)===0})}
-    var a=by("THE AFT CARGO COMPARTMENT SMOKE DETECTION SYSTEM");ok(a&&/cuatro/.test(a.expl)&&/seis/.test(a.expl)&&/MSN/.test(a.expl),"bodega trasera: cuatro o seis detectores segun MSN");
+    var a=by("THE AFT CARGO COMPARTMENT SMOKE DETECTION SYSTEM");ok(a&&/cuatro/.test(a.expl)&&/seis/.test(a.expl)&&/A321/.test(a.expl),"bodega trasera: cuatro detectores en los A319 y A320, seis en los A321");
     var f=by("IF THERE IS AN APU FIRE IN FLIGHT");ok(f&&/solo en tierra/.test(f.expl),"APU en vuelo: apagado y descarga manuales");
     var c=by("WILL AN APU FIRE TEST SHUT");ok(c&&/3 segundos/.test(c.expl)&&!/marcaba/.test(c.expl),"se conserva la explicacion auditada antes (v1.28.1), sin la nota del examen");
     reset();
@@ -252,7 +252,21 @@
     eq(sin.length,0,"sin revisar o sin fuente: "+sin.map(function(q){return q.q}).join(" | ").slice(0,200));
     eq(all.filter(function(q){return /FCOM|FCTM|DSC-|PRO-[A-Z]|PDF|§|respuesta verificada/.test(q.expl)}).length,0,"ninguna explicacion nombra un manual");
     var d=all.find(function(q){return q.q.indexOf("THE THREE DISPLAY MANAGEMENT COMPUTERS")===0});ok(d&&/02321/.test(d.expl)&&/02572/.test(d.expl)&&/DSC-31-05-30/.test(d.src),"los DMC, la ultima revisada, por MSN y con fuente");
+  });  T("8 MSN-01 las diferencias por MSN nombran bien los aviones: combustible por modelo, umbral del OXY en cuatro grupos, A321 en detectores y botellas, high speed y back-up navigation",function(){
+    var corpus=[];
+    Object.keys(SYSTEMS).forEach(function(k){(SYSTEMS[k].questions||[]).forEach(function(q){corpus.push(q.expl||"")})});
+    Object.keys(RUTA.stations).forEach(function(k){RUTA.stations[k].test.forEach(function(x){corpus.push(x.explanation||"")})});
+    var mal=corpus.filter(function(s){return /A320 con motores IAE o CFM|los aviones hasta el MSN 06183|aviones desde el MSN 06286|300 PSI desde el (MSN )?02572/.test(s)});
+    eq(mal.length,0,"explicaciones con el grupo de aviones mal nombrado: "+mal.join(" | ").slice(0,300));
+    var dg=rawPool(DGAC_KEY);function by(s){return dg.find(function(q){return q.q.indexOf(s)===0})}
+    var c=by("THERE ARE ________ FUEL PUMPS IN EACH A-320 FUEL TANK");ok(c&&/A319 y A320 hasta el MSN 06183/.test(c.expl)&&/A321/.test(c.expl),"bombas de combustible: A319/A320 hasta el 06183 y A321 aparte");
+    var o=by("WHAT DOES AN AMBER OXY ON THE ECAM DOORS MEAN");ok(o&&/06139/.test(o.expl)&&/300 PSI en los demás/.test(o.expl)&&/200 PSI/.test(o.expl),"OXY ambar: cuatro grupos");
+    var d=by("THE AFT CARGO COMPARTMENT SMOKE DETECTION SYSTEM");ok(d&&/A321/.test(d.expl)&&/seis/.test(d.expl),"detectores: seis en los A321");
+    var b=by("WITH REFERENCE TO CARGO COMPARTMENT FIRE EXTINGUISHING");ok(b&&/02014/.test(b.expl)&&/A321neo/.test(b.expl),"botellas de bodega: excepciones y A321neo");
+    var h=SYSTEMS.flight_control.questions.find(function(q){return /bank angle máximo/.test(q.q)});ok(h&&/A321neo/.test(h.expl),"high speed: los A321neo quedan en 40");
+    var n=SYSTEMS.autoflight.questions.find(function(q){return /tres modos de operación/.test(q.q)});ok(n&&/04827/.test(n.expl),"back-up navigation: los MSN sin ella");
   });
+
 
 
 

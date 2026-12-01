@@ -1512,6 +1512,29 @@ no muestra línea Source.
 
 Mutación: con la pregunta de los DMC sin revisión, DGAC-17 falla.
 
+## 35. Revisión por MSN contra la tabla de aviones (MSN-01, 2026-12-01, 1.56.0)
+
+Cada rango de MSN de las explicaciones se cruzó con la tabla de aviones del FCOM (MSN y modelo). Lo que
+se corrigió:
+
+- **Combustible:** «hasta el MSN 06183» incluía A321 (por ejemplo el 03222), que no tienen bombas en el
+  center tank. Ahora: A319 y A320 hasta el MSN 06183 con bombas; A320 desde el 06286 con transfer valves;
+  A321 pasan el combustible del center tank a los tanques del ala.
+- **OXY ámbar:** cuatro grupos, no tres. 400 PSI hasta el 02321 y en 24 A320 con CFM56 más el MSN 06286;
+  300 PSI en los demás CFM56 e IAE V2500; 200 PSI por botella en los A320neo y A321neo con dos botellas.
+- **Botellas de oxígeno:** una en los CFM56 e IAE V2500 (y el MSN 06286); dos en los demás neo.
+- **Detectores de la bodega trasera:** seis en los A321, cuatro en los A319 y A320.
+- **Botellas de bodega:** dos en todos los A321neo, en los A320neo desde el 11629 y en cinco grupos de
+  MSN anteriores; una en los demás.
+- **High speed:** 40° también en los A321neo. **Back-up navigation:** ocho MSN posteriores al 03663 no la
+  tienen. **Rotation mode:** en los A320neo y A321neo.
+- Las fichas y los diagramas de las estaciones (Antihielo, Comunicaciones, Controles, Fuego, Autoflight)
+  nombran el motor o el modelo.
+
+**MSN-01** revisa que ninguna explicación use las formas viejas y comprueba cada caso corregido.
+
+Mutación: con la explicación anterior del OXY ámbar, MSN-01 falla.
+
 ## Límite explícito de esta batería
 
 Todo lo anterior prueba que el *motor de coincidencia de palabras/frases* se

@@ -582,7 +582,7 @@
     eq(P.length,10,"estaciones de Proteccion contra fuego");eq(P[P.length-1].id,"fir-repaso","el repaso va al final");
     function body(id){var st=RUTA.stations[id];ok(st,"existe "+id);return st?st.cards.map(function(c){return c.body}).join(" "):""}
     ok(/\*\*más de 3 segundos\*\*, el APU \*\*puede apagarse solo\*\*/.test(body("fir-6")),"test del APU: mas de 3 s puede apagarlo");
-    var c=body("fir-7");ok(/\*\*hasta el 11597\*\*/.test(c)&&/\*\*desde el 11629\*\*/.test(c),"botellas de carga por MSN");
+    var c=body("fir-7");ok(/\*\*dos botellas\*\* en todos los A321neo, en los A320neo desde el MSN 11629/.test(c)&&/\*\*una botella\*\* en los demás aviones/.test(c),"botellas de carga por MSN");
     ok(/\*\*AGENT 1\*\* después de \*\*10 segundos\*\*/.test(body("fir-8")),"ENG FIRE: AGENT 1 a los 10 s");
     var G=SYSTEMS[DGAC_KEY].questions;
     var malas=G.filter(function(q){return /^WHEN THE AIRCRAFT IS ON THE GROUND AND THE APU IS STARTED ON BETTERY|^IN ADDITION TO THE CRC AND RED MASTER WARN LIGHT, A GOOD ENGINE FIRE TEST|^IN THE EVENT THAT THE AFT CARGO COMPARTMENT SMOKE DETECTOR, DETECTS SMOKE/.test(q.q)});
@@ -598,7 +598,7 @@
     ok(/no aparece en la documentación del fabricante/.test(one(G,/^WHEN THE AIRCRAFT IS ON THE GROUND AND THE APU IS STARTED ON BETTERY/).expl),"APU con baterias: lo que dice el manual");
     ok(/página ENGINE del ECAM inferior no aparece/.test(one(G,/^IN ADDITION TO THE CRC AND RED MASTER WARN LIGHT/).expl),"test de motor: sin la pagina ENGINE");
     ok(/MASTER WARN y el CRC de este caso no se detallan/.test(one(G,/^IN THE EVENT THAT THE AFT CARGO COMPARTMENT SMOKE DETECTOR, DETECTS/).expl),"humo de bodega: luz SMOKE y ECAM");
-    var b=one(G,/^WITH REFERENCE TO CARGO COMPARTMENT FIRE EXTINGUISHING/).expl;ok(/11597/.test(b)&&/11629/.test(b),"botellas de carga por MSN");
+    var b=one(G,/^WITH REFERENCE TO CARGO COMPARTMENT FIRE EXTINGUISHING/).expl;ok(/02014/.test(b)&&/11629/.test(b)&&/A321neo/.test(b),"botellas de carga por MSN");
     var fuego=F.concat(G.filter(function(q){return q.bank_section==="Fire protection"})).concat([4,5,6,7,8,15,16,17,18].map(function(i){return P[i]}));
     var mal=fuego.filter(function(q){return /FCOM|DSC-\d|circuito esencial|sistemas alimentados por AC/.test(q.q+" "+q.expl)}).map(function(q){return q.q.slice(0,40)});
     eq(mal.length,0,"textos de fuego que nombran el FCOM o dan razones sin respaldo: "+mal.join(" | "));
@@ -719,7 +719,7 @@
     var b1=body("com-1"),b6=body("com-6"),b8=body("com-8");
     ok((b1.indexOf("Desde el **MSN 11482**, el RMP también maneja el audio")>=0),"audio en el RMP desde el MSN 11482");
     ok((b6.indexOf("las **últimas 2 horas** hasta el **MSN 09324**")>=0)&&(b6.indexOf("las **últimas 25 horas** desde el **MSN 10949**")>=0),"CVR 2 h o 25 h por MSN");
-    ok((b8.indexOf("**A320 con motores IAE o CFM:** **una botella**")>=0)&&(b8.indexOf("**A320neo:** **dos botellas**")>=0),"oxigeno de cockpit por motor");
+    ok((b8.indexOf("**Aviones con CFM56 o IAE V2500** (y el A320neo MSN 06286): **una botella**")>=0)&&(b8.indexOf("**Demás A320neo y A321neo:** **dos botellas**")>=0),"oxigeno de cockpit por motor");
     var G=SYSTEMS[DGAC_KEY].questions,malas=G.filter(function(q){return /^THE BFO KEY|^IF YOU DEPRESS THE GUARDED NAV BUTTON|^WHEN SELECTING THE GUARDED RMP NAV KEY|^YOU CAN TUNE THE ILS RECEIVERS|^WHEN LOOKING AT EITHER RMP|^HOW DO YOU ERASE THE CVR/.test(q.q)}).map(function(q){return qid(DGAC_KEY,q)});
     eq(malas.length,6,"las 6 preguntas DGAC sin respaldo");
     var usadas=[];Object.keys(RUTA.stations).forEach(function(k){RUTA.stations[k].test.forEach(function(x){if(x.source&&malas.indexOf(x.source.appId)>=0)usadas.push(k+"/"+x.id)})});
@@ -755,7 +755,7 @@
   T("15 REG-28 banco de Antihielo: las preguntas que valen para un grupo dicen cual, las explicaciones no inventan razones ni nombran el FCOM, la de la lluvia no dice que el bleed calienta las ventanas, y la oral ov_icing distingue engine y wing anti-ice",function(){
     var I=SYSTEMS.ice_rain.questions,G=SYSTEMS[DGAC_KEY].questions.filter(function(q){return q.bank_section==="Ice and rain protection"});
     function one(L,re){var h=L.filter(function(q){return re.test(q.q)});eq(h.length,1,"pregunta "+re);return h[0]||{q:"",options:[],expl:""}}
-    var e=one(I,/^En un A320neo, en ELEC EMER CONFIG/);ok(e.expl.indexOf("IAE o CFM")>=0,"ELEC EMER: explica los IAE o CFM");
+    var e=one(I,/^En un A320neo, en ELEC EMER CONFIG/);ok(e.expl.indexOf("CFM56 o IAE V2500")>=0&&e.expl.indexOf("PW1100G")>=0,"ELEC EMER: explica por motor (CFM56 o IAE V2500 frente a PW1100G)");
     var g=one(I,/^En un A320 con motores IAE, ¿qué ocurre con la ignición/);ok(g.expl.indexOf("A320neo")>=0,"ignicion: explica los otros aviones");
     ok(one(G,/^IN THE EVENT OF AN ELECTRICAL POWER LOSS:/).expl.indexOf("A320neo")>=0,"DGAC sin energia: aclara el A320neo");
     ok(one(G,/^WITH THE LOSS OF ELECTRICAL POWER THE ENGINE ANTI-ICE VALVES/).expl.indexOf("A320neo")>=0,"DGAC valvulas sin energia: aclara el A320neo");
@@ -785,7 +785,7 @@
     eq(P.length,8,"estaciones de Antihielo y lluvia");eq(P[P.length-1].id,"ice-repaso","el repaso va al final");
     function body(id){var st=RUTA.stations[id];ok(st,"existe "+id);return st?st.cards.map(function(c){return c.body}).join(" "):""}
     var e=body("ice-3");
-    ok((e.indexOf("**A320 con motores IAE o CFM:** las válvulas **abren solas**")>=0)&&(e.indexOf("**A320neo:** las dos PRSOV **siguen funcionando**")>=0),"ELEC EMER CONFIG por motor");
+    ok((e.indexOf("**Aviones con CFM56 o IAE V2500:** las válvulas **abren solas**")>=0)&&(e.indexOf("**A320neo y A321neo (PW1100G):** las dos PRSOV **siguen funcionando**")>=0),"ELEC EMER CONFIG por motor");
     ok((e.indexOf("motores **IAE**, además")>=0),"encendido continuo: IAE");
     ok((e.indexOf("**SAT bajo -40 °C**")>=0),"ENG ANTI ICE: excepcion con SAT bajo -40");
     ok((body("ice-6").indexOf("**230 kt**")>=0),"wipers hasta 230 kt");

@@ -8,7 +8,7 @@ const OPERATIONS_ORDER=["operations_airbus"];
 const INTERVIEW_TECH_KEY="interview_technical";
 const DGAC_KEY="dgac_bank";
 const TEST_SIZE=20, INTERVIEW_SIZE=10;
-const APP_VERSION="1.56.0";
+const APP_VERSION="1.57.0";
 const BANK_VERSION="2026.10.05 · DGAC 573";
 const STATE_SCHEMA=1;
 const LETTERS="ABCDEFGH".split("");
@@ -148,6 +148,8 @@ function sanitizeReports(obj){
     const n=typeof v.n==="string"?v.n.slice(0,1000):"";
     if(!r.length&&!n.trim())return;
     out[k]={r,n,q:typeof v.q==="string"?v.q.slice(0,400):"",s:typeof v.s==="string"?v.s.slice(0,200):"",t:Math.max(0,finiteNum(v.t))};
+    if(typeof v.u==="string"&&/^[a-z0-9]{6,40}$/.test(v.u))out[k].u=v.u;
+    if(v.k===true&&out[k].u)out[k].k=true;
   });
   return out;
 }
@@ -482,7 +484,7 @@ function renderReports(){
   w.classList.toggle("hidden",list.length===0);if(!list.length)return;
   const label=c=>(REPORT_REASONS.find(r=>r[0]===c)||[c,c])[1];
   $("reportsActions").innerHTML=`<button type="button" class="btn" style="width:100%;margin-bottom:9px" onclick="copyReports()">Copy the ${list.length} ${plural(list.length,"report","reports")} to send</button>`;
-  $("reportsList").innerHTML=list.map(([id,v])=>{const q=findById(id);return `<div class="weak-item report-item" data-report="${esc(id)}"><button type="button" class="report-open" ${q?`onclick="startSingle('${esc(id)}')"`:"disabled"}><div class="wmeta">⚑ ${esc(q?reportSys(q):v.s)}</div><div class="wq">${esc(q?q.q:v.q)}</div><div class="wstats">${esc(v.r.map(label).join(" · "))}${v.n?` — ${esc(v.n)}`:""}</div></button><button type="button" class="report-del" aria-label="Delete report" onclick="deleteReport('${esc(id)}')">×</button></div>`}).join("");
+  $("reportsList").innerHTML=list.map(([id,v])=>{const q=findById(id);return `<div class="weak-item report-item" data-report="${esc(id)}"><button type="button" class="report-open" ${q?`onclick="startSingle('${esc(id)}')"`:"disabled"}><div class="wmeta">⚑ ${esc(q?reportSys(q):v.s)}</div><div class="wq">${esc(q?q.q:v.q)}</div><div class="wstats">${esc(v.r.map(label).join(" · "))}${v.n?` — ${esc(v.n)}`:""}</div>${REPORT_ENDPOINT?`<div class="report-status${v.k?" sent":""}">${v.k?"Sent for review":"Waiting to send"}</div>`:""}</button><button type="button" class="report-del" aria-label="Delete report" onclick="deleteReport('${esc(id)}')">×</button></div>`}).join("");
 }
 function startSavedSession(){const p=savedQuestions(null);if(!p.length){toast("You have no saved questions");return}currentSystemKey=null;startTechnical("saved",p.slice(0,Math.min(30,p.length)))}
 
@@ -617,7 +619,7 @@ function openReport(){
   const q=sessionQuestion();if(!q)return;const p=$("reportPanel");
   if(!p.classList.contains("hidden")){closeReport();return}
   const cur=reportsMap()[q._id]||{r:[],n:""};
-  p.innerHTML=`<div class="report-title">Report a problem with this question</div><div class="report-chips">${REPORT_REASONS.map(([c,l])=>`<button type="button" class="report-chip${cur.r.includes(c)?" active":""}" data-reason="${c}" aria-pressed="${cur.r.includes(c)?"true":"false"}" onclick="toggleReportChip(this)">${esc(l)}</button>`).join("")}</div><textarea id="reportNote" class="report-note" maxlength="1000" placeholder="What is wrong? (optional)">${esc(cur.n)}</textarea><div class="report-actions">${reportsMap()[q._id]?'<button type="button" class="btn ghost" onclick="deleteReport()">Delete report</button>':'<button type="button" class="btn ghost" onclick="closeReport()">Cancel</button>'}<button type="button" class="btn primary" onclick="saveReport()">Save report</button></div>`;
+  p.innerHTML=`<div class="report-title">Report a problem with this question</div><div class="report-chips">${REPORT_REASONS.map(([c,l])=>`<button type="button" class="report-chip${cur.r.includes(c)?" active":""}" data-reason="${c}" aria-pressed="${cur.r.includes(c)?"true":"false"}" onclick="toggleReportChip(this)">${esc(l)}</button>`).join("")}</div><textarea id="reportNote" class="report-note" maxlength="1000" placeholder="What is wrong? (optional)">${esc(cur.n)}</textarea>${REPORT_ENDPOINT?'<div class="report-hint">Reports go anonymously to the app author for review.</div>':""}<div class="report-actions">${reportsMap()[q._id]?'<button type="button" class="btn ghost" onclick="deleteReport()">Delete report</button>':'<button type="button" class="btn ghost" onclick="closeReport()">Cancel</button>'}<button type="button" class="btn primary" onclick="saveReport()">Save report</button></div>`;
   p.classList.remove("hidden");
 }
 function toggleReportChip(b){const on=!b.classList.contains("active");b.classList.toggle("active",on);b.setAttribute("aria-pressed",on?"true":"false")}
@@ -625,16 +627,50 @@ function saveReport(){
   const q=sessionQuestion();if(!q)return;
   const r=[...document.querySelectorAll("#reportPanel .report-chip.active")].map(b=>b.dataset.reason),n=($("reportNote")?.value||"").trim();
   if(!r.length&&!n){toast("Pick a reason or write a note");return}
-  reportsMap()[q._id]={r,n,q:String(q.q||"").slice(0,400),s:reportSys(q),t:Date.now()};
-  saveState();closeReport();renderReportBtn(q);toast("Report saved · see My mistakes");
+  const prev=reportsMap()[q._id];
+  reportsMap()[q._id]={r,n,q:String(q.q||"").slice(0,400),s:reportSys(q),t:Date.now(),u:(prev&&prev.u)||reportUid()};
+  saveState();closeReport();renderReportBtn(q);toast(REPORT_ENDPOINT?"Report saved · it will be sent for review":"Report saved · see My mistakes");
+  flushReports();
 }
 function deleteReport(id){
   const q=id?null:sessionQuestion(),k=id||q?._id;if(!k)return;
+  const old=reportsMap()[k];if(old&&old.k&&old.u&&REPORT_ENDPOINT)postReport({action:"withdraw",u:old.u}).catch(()=>{});
   delete reportsMap()[k];saveState();
   if(id)showWeak();else{closeReport();renderReportBtn(q)}
   toast("Report deleted");
 }
 function reportSys(q){return q.bank==="dgac"&&q.bank_section?"DGAC · "+q.bank_section:systemName(q._sys)}
+/* Envío de reportes (REP-01): cada reporte va a la planilla del autor (Google Apps Script, ver
+   tools/reportes.js). Queda pendiente (sin k) hasta que la planilla responde {ok:true}; se reintenta al
+   abrir la app y al volver la conexión. El mismo u actualiza la misma fila si el usuario edita el reporte.
+   Sin dirección configurada no se envía nada y la lista se puede copiar como antes. */
+let REPORT_ENDPOINT="";
+function reportUid(){let s=Date.now().toString(36);while(s.length<20)s+=Math.random().toString(36).slice(2);return s.slice(0,20)}
+function reportPayload(id,v){
+  const q=findById(id),label=c=>(REPORT_REASONS.find(r=>r[0]===c)||[c,c])[1];
+  return{action:"add",u:v.u,id,section:q?reportSys(q):v.s,question:q?q.q:v.q,answer:q?String(q.options[q.correct]):"",reasons:v.r.map(label).join("; "),note:v.n,version:typeof APP_VERSION!=="undefined"?APP_VERSION:"",t:v.t};
+}
+async function postReport(body){
+  const r=await fetch(REPORT_ENDPOINT,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body)});
+  const j=r.ok?await r.json():null;if(!j||j.ok!==true)throw new Error("report not accepted");return j;
+}
+let reportFlushing=null;
+function flushReports(){
+  if(!REPORT_ENDPOINT||typeof fetch!=="function")return Promise.resolve();
+  if(!reportFlushing)reportFlushing=sendPendingReports().finally(()=>{reportFlushing=null});
+  return reportFlushing;
+}
+async function sendPendingReports(round=0){
+  let sent=0,failed=false;
+  for(const [id,v] of reportedList()){
+    if(v.k)continue;if(!v.u){v.u=reportUid();saveState()}
+    const t=v.t;
+    try{await postReport(reportPayload(id,v))}catch(e){failed=true;break}
+    const cur=reportsMap()[id];if(cur&&cur.u===v.u&&cur.t===t){cur.k=true;sent++}
+  }
+  if(sent){saveState();if($("weak")&&!$("weak").classList.contains("hidden"))renderReports()}
+  if(!failed&&round<3&&reportedList().some(([,v])=>!v.k))await sendPendingReports(round+1);
+}
 function reportedList(){return Object.entries(reportsMap()).sort((a,b)=>a[1].t-b[1].t)}
 function reportsText(){
   const list=reportedList(),label=c=>(REPORT_REASONS.find(r=>r[0]===c)||[c,c])[1];
@@ -651,9 +687,9 @@ function reportsText(){
 async function copyReports(){
   const t=reportsText();
   try{if(navigator.share){await navigator.share({title:"Reported questions",text:t});return}}catch(e){if(e&&e.name==="AbortError")return}
-  try{await navigator.clipboard.writeText(t);toast("List copied · paste it in the chat");return}catch(e){}
+  try{await navigator.clipboard.writeText(t);toast("List copied");return}catch(e){}
   const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();
-  try{document.execCommand("copy");toast("List copied · paste it in the chat")}catch(e){toast("Could not copy")}
+  try{document.execCommand("copy");toast("List copied")}catch(e){toast("Could not copy")}
   a.remove();
 }
 function toggleBookmark(){const q=sessionQuestion();if(!q)return;if(appState.bookmarks[q._id]){delete appState.bookmarks[q._id];toast("Removed from saved")}else{appState.bookmarks[q._id]=true;toast("Question saved")}saveState();renderBookmark(q)}

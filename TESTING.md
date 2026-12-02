@@ -1535,6 +1535,27 @@ se corrigió:
 
 Mutación: con la explicación anterior del OXY ámbar, MSN-01 falla.
 
+## 36. Los reportes llegan a la planilla del autor (REP-01, 2026-12-01, 1.57.0)
+
+Los usuarios no pueden pegar su lista en el chat, así que cada reporte ⚑ se envía a una planilla de Google
+Sheets del autor (un Google Apps Script; el código y los pasos están en «Desktop\A320 Reportes»). La
+dirección va en `REPORT_ENDPOINT` en js/app.js; vacía, la app no envía nada y se comporta como antes.
+
+- Cada reporte lleva un id propio (`u`) y queda pendiente hasta que la planilla responde `{ok:true}`
+  (`k`). Se reintenta al abrir la app y al volver la conexión, con un máximo de tres rondas seguidas. Una
+  edición se reenvía con el mismo id y actualiza la misma fila; borrar un reporte ya enviado lo marca
+  «retirado».
+- Los reportes guardados antes de esta versión no tienen id: se envían la primera vez que se abre la app.
+- My mistakes muestra «Waiting to send» o «Sent for review», y el panel avisa que el reporte es anónimo.
+- `node tools/reportes.js` lista los reportes nuevos; `marcar <id> <estado> "<comentario>"` los cierra.
+  La clave de lectura no está en el repositorio.
+- La batería deja `REPORT_ENDPOINT` vacío al empezar, para no escribir nunca en la planilla real.
+
+**REP-01** simula la red: sin conexión el reporte queda pendiente, al volver se envía con su contenido
+completo, no se reenvía, la edición conserva el id y borrar lo retira.
+
+Mutación: si el envío no marca el reporte como enviado, REP-01 falla.
+
 ## Límite explícito de esta batería
 
 Todo lo anterior prueba que el *motor de coincidencia de palabras/frases* se

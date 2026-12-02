@@ -6,6 +6,8 @@
    de la app publicada. */
 (function(){
   var tests=[];
+  /* REP-01: la batería nunca envía reportes a la planilla real; el caso REP-01 usa una dirección falsa. */
+  REPORT_ENDPOINT="";
   function T(name,fn){tests.push({name:name,fn:fn})}
   function ok(cond,msg){if(!cond)throw new Error(msg||"la condicion no se cumple")}
   function eq(actual,expected,msg){

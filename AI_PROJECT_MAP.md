@@ -44,7 +44,7 @@ The order matters. Function declarations are only visible to scripts that run la
 | PWA manifest and icons | `manifest.webmanifest`, `assets/icons/` |
 | Images | `assets/estaciones/` (generated), `assets/ingles/`, `assets/*.png` |
 | Tests | `tests/run.ps1` (all), `tests/data-integrity.js` (Node), `tests/suite/NN-*.js` (browser battery, by section), `TESTING.md` (each case) |
-| Tools | `tools/buscar.js` (find anything), `tools/manifest.js`, `tools/version.js`, `tools/cargar_datos.js` (loads data in Node exactly like the browser) |
+| Tools | `tools/buscar.js` (find anything), `tools/manifest.js`, `tools/version.js`, `tools/cargar_datos.js` (loads data in Node exactly like the browser), `tools/reportes.js` (reads and closes the ⚑ reports users send to the author sheet) |
 
 **Stations are generated.** Their source is outside this repo, in
 `C:\Users\yodie\Desktop\APP\Estaciones\_fuente\<subject>.js`. `_herramientas\construir.js` then

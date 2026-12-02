@@ -108,6 +108,31 @@
     ok(!appState.reports[id]&&byId("reportsWrap").classList.contains("hidden"),"borrar quita el reporte");
     reset();
   });
+  T("8 REP-01 los reportes se envían a la planilla del autor: quedan pendientes sin conexión, se reintentan, una edición conserva su id y borrar avisa a la planilla",async function(){
+    reset();var id="dgac_bank:2q5dyv",calls=[],mode="fail",realFetch=window.fetch;
+    window.fetch=function(url,o){calls.push({url:url,body:JSON.parse(o.body)});if(mode==="fail")return Promise.reject(new TypeError("offline"));return Promise.resolve({ok:true,json:function(){return Promise.resolve({ok:true})}})};
+    try{
+      startSingle(id);openReport();ok(!byId("reportPanel").querySelector(".report-hint"),"sin dirección no se promete un envío");closeReport();
+      REPORT_ENDPOINT="https://example.invalid/exec";
+      openReport();ok(byId("reportPanel").querySelector(".report-hint"),"con dirección el panel avisa que el reporte se envía");
+      byId("reportPanel").querySelector("[data-reason=\"key\"]").click();byId("reportNote").value="AVAIL del APU";saveReport();
+      await new Promise(function(r){setTimeout(r,0)});await new Promise(function(r){setTimeout(r,0)});
+      var r=appState.reports[id];ok(r&&/^[a-z0-9]{20}$/.test(r.u),"el reporte tiene id propio: "+(r&&r.u));
+      eq(calls.length,1,"intentó enviarlo una vez");var b=calls[0].body;
+      ok(b.action==="add"&&b.u===r.u&&b.id===id&&b.reasons==="Wrong answer"&&b.note==="AVAIL del APU"&&b.answer==="THE APU."&&/APU and powerplant/.test(b.section)&&b.version===APP_VERSION,"contenido enviado: "+JSON.stringify(b));
+      ok(!r.k,"sin conexión queda pendiente");
+      ok(!roundTrip(appState).reports[id].k&&roundTrip(appState).reports[id].u===r.u,"el pendiente y su id sobreviven a guardar y cargar");
+      showWeak();ok(/Waiting to send/.test(byId("reportsList").textContent),"My mistakes lo muestra pendiente");
+      mode="ok";await flushReports();
+      ok(appState.reports[id].k===true,"al volver la conexión se envía y queda marcado");ok(/Sent for review/.test(byId("reportsList").textContent),"My mistakes lo muestra enviado");
+      calls=[];await flushReports();eq(calls.length,0,"un reporte enviado no se reenvía");
+      startSingle(id);openReport();byId("reportNote").value="AVAIL del APU, otra vez";saveReport();await flushReports();
+      ok(calls.length>=1&&calls[calls.length-1].body.u===r.u&&calls[calls.length-1].body.note==="AVAIL del APU, otra vez"&&appState.reports[id].k,"la edición se envía con el mismo id");
+      var old={};old[id]={r:["expl"],n:"viejo",q:"x",s:"y",t:1};var st=roundTrip({reports:old});ok(st.reports[id]&&!st.reports[id].u&&!st.reports[id].k,"un reporte de antes de esta versión queda pendiente");
+      calls=[];exitSession();showWeak();byId("reportsList").querySelector(".report-del").click();await new Promise(function(r){setTimeout(r,0)});
+      ok(calls.length===1&&calls[0].body.action==="withdraw"&&calls[0].body.u===r.u,"borrar un reporte enviado lo retira de la planilla");
+    }finally{window.fetch=realFetch;REPORT_ENDPOINT="";reset()}
+  });
   T("8 DGAC-05 Autoflight and FMS revisada contra las fuentes: claves corregidas (D20, D22, D39, D68), explicaciones sin nombres de manuales y sin el recuadro de referencia",function(){
     reset();var sec=rawPool(DGAC_KEY+"|Autoflight and FMS");eq(sec.length,78,"78 preguntas en la seccion");
     function by(s){return sec.find(function(q){return q.q.indexOf(s)===0})}

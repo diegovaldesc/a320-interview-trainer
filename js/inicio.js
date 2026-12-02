@@ -4,3 +4,4 @@ appState=loadState();
 const BANK_HEALTH=bankIntegrity();
 if(!BANK_HEALTH.ok)console.warn("A320 Trainer · bank integrity",BANK_HEALTH);
 renderHome();
+flushReports();window.addEventListener("online",()=>flushReports());

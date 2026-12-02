@@ -633,7 +633,7 @@
     ok(one(I,/^¿Cuál es la función principal de los tres Display Management/).expl.indexOf("02572")>=0,"DMC por MSN");
     ok(one(G,/^THE THREE DISPLAY MANAGEMENT COMPUTERS \(DMCS\) ACQUIRE:/).expl.indexOf("02572")>=0,"DGAC DMC por MSN");
     ok(one(G,/^THE THREE DISPLAY MANAGEMENT COMPUTERS \(DMCS\) ACQUIRE AND PROCESS/).expl.indexOf("02572")>=0,"DGAC DMC de Autoflight por MSN");
-    ok(one(G,/^THE A-320 ELECTRONIC FLIGHT INSTRUMENT SYSTEM/).expl.indexOf("EIS completo")>=0,"seis pantallas del EIS");
+    ok(one(G,/^THE A-320 ELECTRONIC FLIGHT INSTRUMENT SYSTEM/).expl.indexOf("EIS completo")>=0&&one(G,/^THE A-320 ELECTRONIC FLIGHT INSTRUMENT SYSTEM/).options[one(G,/^THE A-320 ELECTRONIC FLIGHT INSTRUMENT SYSTEM/).correct]==="4","EFIS cuatro, seis pantallas del EIS");
     ok(one(G,/^A "TO INHIBIT" OR "LDG INHIBIT"/).expl.indexOf("warnings y cautions")>=0,"inhibicion: warnings y cautions");
     ok(one(I,/^Si el ND pierde datos válidos de mode\/range, ¿qué presentación de respaldo usa\?$/),"enunciado del ND sin el manual");
     var ind=I.concat(G.filter(function(q){return q.bank_section==="Indicating and recording"}));

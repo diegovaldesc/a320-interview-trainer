@@ -1556,6 +1556,27 @@ completo, no se reenvía, la edición conserva el id y borrar lo retira.
 
 Mutación: si el envío no marca el reporte como enviado, REP-01 falla.
 
+## 37. Primeros reportes de usuarios revisados (REP-02, 2026-12-02, 1.58.0)
+
+Cuatro reportes llegaron por la planilla y se revisaron contra las fuentes:
+
+- **Selectores de temperatura:** la clave (tres selectores, tres zonas de cockpit y cabina) se mantiene. La
+  explicación agrega que en los MSN 02014, 02734, 03032, 04827 y 04860 el panel CARGO HEAT tiene dos
+  selectores más, uno por bodega.
+- **Box prompts:** sin cambio. La pregunta aparece dos veces en el examen oficial (con «AMBER» y sin él), y
+  las preguntas DGAC se mantienen como están escritas.
+- **EFIS:** las dos preguntas pasan a marcar 4 (dos PFD y dos ND). El examen marcaba 6, que son las display
+  units de todo el EIS; queda en `exam_key`. La ficha y las pruebas de la estación ind-1 dicen «cuatro».
+- **Standby horizon, 5 minutos:** la clave se mantiene y deja de estar «sin respaldo». El dato viene de un
+  informe de accidente (AAIB 2/2008, A319 G-EUOB) y de un aviso de la FAA (SAFO 08020): el giroscopio del
+  standby horizon electromecánico da actitud correcta unos cinco minutos sin energía. Diego pidió revisar
+  fuera de APP para este caso. La explicación nombra los MSN con ese instrumento y los que tienen ISIS.
+
+**REP-02** comprueba los cuatro casos. DGAC-17 ahora exige cero preguntas sin respaldo, DGAC-11 acepta
+solo el cambio de clave del EFIS y REG-29 exige la clave 4.
+
+Mutación: con la clave del EFIS de vuelta en 6, REP-02 falla.
+
 ## Límite explícito de esta batería
 
 Todo lo anterior prueba que el *motor de coincidencia de palabras/frases* se

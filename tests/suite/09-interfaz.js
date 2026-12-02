@@ -133,6 +133,16 @@
       ok(calls.length===1&&calls[0].body.action==="withdraw"&&calls[0].body.u===r.u,"borrar un reporte enviado lo retira de la planilla");
     }finally{window.fetch=realFetch;REPORT_ENDPOINT="";reset()}
   });
+  T("8 REP-02 primeros reportes de usuarios revisados: selectores de bodega por MSN, el EFIS tiene cuatro pantallas, el standby horizon con fuente y por MSN",function(){
+    var dg=rawPool(DGAC_KEY);function by(s){return dg.filter(function(q){return q.q.indexOf(s)===0})}
+    var t=by("HOW MANY TEMPERATURE SELECTORS ARE THERE")[0];ok(t&&t.correct===1&&/CARGO HEAT/.test(t.expl)&&/02014, 02734, 03032, 04827 y 04860/.test(t.expl),"selectores: B y los de bodega por MSN");
+    var e=by("THE ELECTRONIC FLIGHT INSTRUMENT SYSTEM (EFIS) CONSISTS").concat(by("THE A-320 ELECTRONIC FLIGHT INSTRUMENT SYSTEM (EFIS) CONSISTS"));
+    eq(e.length,2,"las dos preguntas del EFIS");e.forEach(function(q){ok(q.options[q.correct]==="4"&&q.options[q.exam_key]==="6"&&/^Cuatro/.test(q.expl),"EFIS: cuatro, el examen marcaba seis: "+q.q.slice(0,30))});
+    var s=by("THE STANDBY ATTITUDE INDICATION")[0];ok(s&&s.options[s.correct]==="5"&&/01143-01903/.test(s.expl)&&/ISIS/.test(s.expl)&&/AAIB/.test(s.src)&&dgacSourceLabel(s),"standby horizon: cinco minutos, por MSN y con fuente");
+    var st=RUTA.stations["ind-1"];ok(st&&st.cards.some(function(c){return /\*\*cuatro pantallas\*\*/.test(c.body)}),"la estación del EIS dice que el EFIS usa cuatro pantallas");
+    var tx=[];Object.keys(RUTA.stations).forEach(function(k){RUTA.stations[k].test.forEach(function(x){if(/EFIS\) CONSISTS/.test(x.q||x.question||""))tx.push(x)})});
+    ok(tx.length>0&&tx.every(function(x){return /^Cuatro/.test(x.explanation)}),"las pruebas de estación explican cuatro: "+tx.length);
+  });
   T("8 DGAC-05 Autoflight and FMS revisada contra las fuentes: claves corregidas (D20, D22, D39, D68), explicaciones sin nombres de manuales y sin el recuadro de referencia",function(){
     reset();var sec=rawPool(DGAC_KEY+"|Autoflight and FMS");eq(sec.length,78,"78 preguntas en la seccion");
     function by(s){return sec.find(function(q){return q.q.indexOf(s)===0})}
@@ -152,8 +162,8 @@
     var h=answerHtml(q,true);
     ok(/class="src-line"/.test(h)&&h.indexOf("FCOM · DSC-21-20-40")>=0,"muestra la parte del manual: "+h.slice(-200));
     ok(!/15 SEP 25|examen oficial/.test(h)&&h.indexOf(q.cite.slice(0,30))<0&&h.indexOf("blockquote")<0,"sin fecha de revision, sin nota del examen y sin cita textual");
-    var sinFuente=rawPool(DGAC_KEY).find(function(x){return x.q.indexOf("THE STANDBY ATTITUDE INDICATION")===0});
-    ok(sinFuente&&!/src-line/.test(answerHtml(sinFuente,true)),"sin respaldo no se inventa una fuente");
+    var sinFuente=Object.assign({},q,{src:"Examen oficial DGAC A320 (2018) · sin respaldo en Desktop\\APP"});
+    ok(!/src-line/.test(answerHtml(sinFuente,true)),"sin respaldo no se inventa una fuente");
     reset();
   });  T("8 DGAC-07 Communications and oxygen revisada: todas con fuente, el RMP en ELEC EMER CONFIG por MSN y el NAV del RMP quita la sintonia de los dos FMGC",function(){
     reset();var sec=rawPool(DGAC_KEY+"|Communications and oxygen");eq(sec.length,51,"51 preguntas");
@@ -198,7 +208,7 @@
     reset();var sec=rawPool(DGAC_KEY+"|Indicating and recording");eq(sec.length,14,"14 preguntas");
     eq(sec.filter(function(q){return !q.fcom_review}).length,0,"todas revisadas");
     eq(sec.filter(function(q){return /FCOM|FCTM|DSC-|PRO-[A-Z]|PDF|§|respuesta verificada/.test(q.expl)}).length,0,"ninguna explicacion nombra un manual");
-    eq(sec.filter(function(q){return q.exam_key!==undefined}).length,0,"ninguna cambia de clave");
+    eq(sec.filter(function(q){return q.exam_key!==undefined}).map(function(q){return q.q.slice(0,40)}).join(),"THE A-320 ELECTRONIC FLIGHT INSTRUMENT S","solo cambia de clave el EFIS (REP-02)");
     function by(s){return sec.find(function(q){return q.q.indexOf(s)===0})}
     var p=by("FOLLOWING A FAILURE OF THE ECAM CONTROL PANEL");ok(p&&/EMER CANC/.test(p.expl)&&/cableados/.test(p.expl),"ECAM control panel: pb cableados que siguen funcionando");
     var c=by("THE ELECTRONIC CENTRALIZED AIRPLANE MONITORING");ok(c&&/02321/.test(c.expl),"se conserva la explicacion auditada antes (v1.30.1)");
@@ -273,7 +283,7 @@
   });  T("8 DGAC-17 todo el banco DGAC queda revisado: cada pregunta tiene explicacion, fuente real y ninguna explicacion nombra un manual",function(){
     var all=rawPool(DGAC_KEY);eq(all.length,573,"573 preguntas DGAC");
     var sin=all.filter(function(q){var sinDoc=/sin respaldo/.test(q.src)&&/no aparece en la documentación del fabricante/.test(q.expl);return !q.fcom_review||!q.expl||(!sinDoc&&(/^Examen/.test(q.src)||!dgacSourceLabel(q)))});
-    eq(all.filter(function(q){return /sin respaldo/.test(q.src)}).length,1,"una sola sin respaldo en los documentos (el horizonte standby), dicho en la explicacion");
+    eq(all.filter(function(q){return /sin respaldo/.test(q.src)}).length,0,"ninguna queda sin respaldo (el horizonte standby se respaldó en REP-02)");
     eq(sin.length,0,"sin revisar o sin fuente: "+sin.map(function(q){return q.q}).join(" | ").slice(0,200));
     eq(all.filter(function(q){return /FCOM|FCTM|DSC-|PRO-[A-Z]|PDF|§|respuesta verificada/.test(q.expl)}).length,0,"ninguna explicacion nombra un manual");
     var d=all.find(function(q){return q.q.indexOf("THE THREE DISPLAY MANAGEMENT COMPUTERS")===0});ok(d&&/02321/.test(d.expl)&&/02572/.test(d.expl)&&/DSC-31-05-30/.test(d.src),"los DMC, la ultima revisada, por MSN y con fuente");

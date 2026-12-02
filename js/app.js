@@ -8,7 +8,7 @@ const OPERATIONS_ORDER=["operations_airbus"];
 const INTERVIEW_TECH_KEY="interview_technical";
 const DGAC_KEY="dgac_bank";
 const TEST_SIZE=20, INTERVIEW_SIZE=10;
-const APP_VERSION="1.57.0";
+const APP_VERSION="1.57.1";
 const BANK_VERSION="2026.10.05 · DGAC 573";
 const STATE_SCHEMA=1;
 const LETTERS="ABCDEFGH".split("");
@@ -644,7 +644,7 @@ function reportSys(q){return q.bank==="dgac"&&q.bank_section?"DGAC · "+q.bank_s
    tools/reportes.js). Queda pendiente (sin k) hasta que la planilla responde {ok:true}; se reintenta al
    abrir la app y al volver la conexión. El mismo u actualiza la misma fila si el usuario edita el reporte.
    Sin dirección configurada no se envía nada y la lista se puede copiar como antes. */
-let REPORT_ENDPOINT="";
+let REPORT_ENDPOINT="https://script.google.com/macros/s/AKfycbwxdaRMc06R7gr1XAGXcaJgXvtG6KIE0-2fmUiWlNSPPGQPgaQJ6UrmSQy54O_NqAPLhA/exec";
 function reportUid(){let s=Date.now().toString(36);while(s.length<20)s+=Math.random().toString(36).slice(2);return s.slice(0,20)}
 function reportPayload(id,v){
   const q=findById(id),label=c=>(REPORT_REASONS.find(r=>r[0]===c)||[c,c])[1];

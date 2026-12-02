@@ -1577,6 +1577,28 @@ solo el cambio de clave del EFIS y REG-29 exige la clave 4.
 
 Mutación: con la clave del EFIS de vuelta en 6, REP-02 falla.
 
+## 38. Segundo lote de reportes de usuarios (REP-03, 2026-12-02, 1.59.0)
+
+Nueve reportes revisados contra el FCOM:
+
+- **RMP 2 y VHF 2:** pasa a la C. El VHF 2 se sintoniza desde otro RMP (RMP 1, o RMP 3 si existe). La B
+  (FALSE) también es cierta, pero la C dice además cómo se recupera. El examen marcaba la B (`exam_key`).
+- **AC ESS BUS:** pasa a la A. El AC ESS FEED Auto Switching está en todos los aviones salvo el MSN 03032 (un
+  A319). La ficha de la estación ele-8 nombra ese MSN.
+- **Service interphone:** sigue en FALSE, ahora con fuente: el dibujo del FCOM ubica los 7 jacks y ninguno
+  está en el hydraulic compartment.
+- **Radios con el tren abajo en ELEC EMER:** sigue la A. En todos los MSN, el DME 1 y el ATC 1 funcionan con el
+  EMER GEN y quedan INOP solo con baterías; el VOR 1 y el DDRMI siguen.
+- **Radios con el EMER GEN:** las erratas («L» por «1», «LLS» por «ILS») vienen del PDF del examen; la
+  explicación lo aclara.
+- **Test de fuego, transferencia de combustible, transfer valves y PFD:** misma clave, explicaciones más
+  completas (por qué no la B; transferencias automáticas en vuelo por modelo y MSN; por qué no las demás;
+  automático en todos los aviones).
+
+**REP-03** comprueba cada caso. DGAC-08 sigue pidiendo «versión anterior del sistema» en la pregunta del tren.
+
+Mutación: con la clave del AC ESS BUS de vuelta en la C, REP-03 falla.
+
 ## Límite explícito de esta batería
 
 Todo lo anterior prueba que el *motor de coincidencia de palabras/frases* se

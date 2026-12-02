@@ -143,6 +143,19 @@
     var tx=[];Object.keys(RUTA.stations).forEach(function(k){RUTA.stations[k].test.forEach(function(x){if(/EFIS\) CONSISTS/.test(x.q||x.question||""))tx.push(x)})});
     ok(tx.length>0&&tx.every(function(x){return /^Cuatro/.test(x.explanation)}),"las pruebas de estación explican cuatro: "+tx.length);
   });
+  T("8 REP-03 segundo lote de reportes: VHF 2 desde otro RMP (C), AC ESS FEED automático salvo el MSN 03032 (A), jacks del service interphone, DME 1 y ATC 1 solo con baterías, test de fuego, transferencias de combustible y PFD",function(){
+    var dg=rawPool(DGAC_KEY);function by(s){return dg.find(function(q){return q.q.indexOf(s)===0})}
+    var r=by("IN CASE OF RMP 2 FAILURE");ok(r&&r.correct===2&&r.exam_key===1&&/RMP 1/.test(r.expl),"RMP 2: marca la C, el examen la B");
+    var a=by("IF THE SOURCE OF POWER FOR THE ESS AC BUS");ok(a&&a.correct===0&&a.exam_key===2&&/03032/.test(a.expl),"AC ESS FEED: automatico salvo el MSN 03032");
+    var j=by("THERE ARE TWO SERVICE INTERPHONE JACKS");ok(j&&j.correct===1&&/belly fairing/.test(j.expl)&&!/no se puede confirmar/.test(j.expl)&&/DSC-23-20-30/.test(j.src),"jacks: con la ubicacion de los 7 y fuente");
+    var g=by("WHICH RADIOS ARE INOPERATIVE WITH GEAR");ok(g&&g.correct===0&&/solo baterías/.test(g.expl)&&/DDRMI/.test(g.expl),"tren en ELEC EMER: DME 1 y ATC 1 se pierden solo con baterias");
+    var e=by("WHICH COMMUNICATION AND NAVIGATION RADIOS ARE OPERATIONAL");ok(e&&/«LLS», «ILS»/.test(e.expl),"las erratas del examen original se aclaran");
+    var f=by("IN ADDITION TO THE CRC AND RED MASTER WARN LIGHT");ok(f&&f.correct===2&&/pedestal/.test(f.expl)&&/le falta la alerta ENG FIRE/.test(f.expl),"test de fuego: por que no la B");
+    var t1=by("FUEL CAN BE TRANSFERRED FROM TANK TO TANK");ok(t1&&t1.correct===0&&/outer tanks a los inner tanks/.test(t1.expl)&&/X FEED/.test(t1.expl),"transferencia: en vuelo es automatica");
+    var v=by("THE WING FUEL TRANSFER VALVES ARE");ok(v&&v.correct===1&&/la D dice que se cierran con low level/.test(v.expl),"transfer valves: por que no las demas");
+    var p=by("IF A PFD FAILS");ok(p&&p.correct===1&&/en todos los aviones/.test(p.expl),"PFD: automatico en todos los aviones");
+    var st=RUTA.stations["ele-8"];ok(st&&st.cards.some(function(c){return /\*\*MSN 03032\*\*/.test(c.body)}),"la estacion del AC ESS FEED nombra el MSN 03032");
+  });
   T("8 DGAC-05 Autoflight and FMS revisada contra las fuentes: claves corregidas (D20, D22, D39, D68), explicaciones sin nombres de manuales y sin el recuadro de referencia",function(){
     reset();var sec=rawPool(DGAC_KEY+"|Autoflight and FMS");eq(sec.length,78,"78 preguntas en la seccion");
     function by(s){return sec.find(function(q){return q.q.indexOf(s)===0})}

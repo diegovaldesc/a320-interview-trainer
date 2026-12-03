@@ -14,8 +14,9 @@
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&amp;family=Barlow+Semi+Condensed:wght@500;600;700&amp;display=swap" media="print" onload="this.media=&#39;all&#39;" rel="stylesheet"/>
-<link href="css/app.css?v=1.59.0" rel="stylesheet"/>
-<link href="css/ruta.css?v=1.59.0" rel="stylesheet"/>
+<link href="css/app.css?v=1.60.0" rel="stylesheet"/>
+<link href="css/ruta.css?v=1.60.0" rel="stylesheet"/>
+<link href="css/simelec.css?v=1.60.0" rel="stylesheet"/>
 </head>
 <body>
 <div class="app">
@@ -350,6 +351,7 @@
 <div class="rt-doors">
 <button class="rt-door rt-primary" id="rtGoRoute" type="button"><span aria-hidden="true" class="rt-door-ico"><svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24"><path d="M5 19c3-1 3-5 7-6s4-5 7-6"></path><circle cx="5" cy="19" r="2"></circle><circle cx="19" cy="7" r="2"></circle></svg></span><span class="rt-door-main"><span class="rt-eyebrow">Training route</span><strong id="rtRouteTitle">Start · Station 1</strong><span class="rt-sub" id="rtRouteSub"></span><span class="rt-door-meta"><span class="rt-bar"><i id="rtRouteBar" style="width:0%"></i></span><span id="rtRouteCount"></span></span></span><svg aria-hidden="true" class="rt-chev" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"></path></svg></button>
 <button class="rt-door" id="rtGoBank" type="button"><span aria-hidden="true" class="rt-door-ico"><svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24"><rect height="5" rx="1.5" width="16" x="4" y="4"></rect><rect height="5" rx="1.5" width="16" x="4" y="10.5"></rect><rect height="3" rx="1.2" width="16" x="4" y="17"></rect></svg></span><span class="rt-door-main"><span class="rt-eyebrow">Question bank</span><strong>All sections</strong><span class="rt-sub">Need to know, Systems, DGAC, Oral interview, ICAO English and more.</span></span><svg aria-hidden="true" class="rt-chev" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"></path></svg></button>
+<button class="rt-door" id="seGoLab" type="button"><span aria-hidden="true" class="rt-door-ico"><svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24"><path d="M13 3L5 14h6l-1 7 8-11h-6z"></path></svg></span><span class="rt-door-main"><span class="rt-eyebrow">Systems lab</span><strong>Electrical</strong><span class="rt-sub">Switch sources, break buses and watch the network recover.</span></span><svg aria-hidden="true" class="rt-chev" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"></path></svg></button>
 </div>
 <div class="rt-stats">
 <span class="rt-stat"><svg aria-hidden="true" class="rt-ico" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2c1 3.5 5 5.6 5 10.2A5 5 0 0 1 12 17a5 5 0 0 1-5-4.8c0-2 1-3.4 2.2-4.6.2 1.6 1 2.6 2 3C11 8.6 11.3 5 12 2zm0 20a3 3 0 0 1-3-3c0-1.4 1-2.4 3-4 2 1.6 3 2.6 3 4a3 3 0 0 1-3 3z"></path></svg><span><b id="rtStreak">0</b> <span id="rtStreakLbl">day streak</span></span></span>
@@ -365,67 +367,69 @@
 <div class="rt-veil" hidden="" id="rtVeil"></div>
 <div aria-labelledby="rtSheetTitle" aria-modal="true" class="rt-sheet" hidden="" id="rtSheet" role="dialog"></div>
 <div aria-label="Station" aria-modal="true" class="rt-player" hidden="" id="rtPlayer" role="dialog"></div>
+<div aria-label="Electrical lab" aria-modal="true" class="se-screen" hidden="" id="seScreen" role="dialog"></div>
 <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
-<script src="data/questions/procedures.js?v=1.59.0"></script>
-<script src="data/questions/hydraulic.js?v=1.59.0"></script>
-<script src="data/questions/fire.js?v=1.59.0"></script>
-<script src="data/questions/ice_rain.js?v=1.59.0"></script>
-<script src="data/questions/comms_oxygen.js?v=1.59.0"></script>
-<script src="data/questions/indicating.js?v=1.59.0"></script>
-<script src="data/questions/dgac_bank.js?v=1.59.0"></script>
-<script src="data/questions/dgac/air_conditioning_and_pneumatic.js?v=1.59.0"></script>
-<script src="data/questions/dgac/autoflight_and_fms.js?v=1.59.0"></script>
-<script src="data/questions/dgac/communications_and_oxygen.js?v=1.59.0"></script>
-<script src="data/questions/dgac/electrical.js?v=1.59.0"></script>
-<script src="data/questions/dgac/fire_protection.js?v=1.59.0"></script>
-<script src="data/questions/dgac/fuel_and_hydraulic.js?v=1.59.0"></script>
-<script src="data/questions/dgac/indicating_and_recording.js?v=1.59.0"></script>
-<script src="data/questions/dgac/apu_and_powerplant.js?v=1.59.0"></script>
-<script src="data/questions/dgac/flight_controls.js?v=1.59.0"></script>
-<script src="data/questions/dgac/ice_and_rain_protection.js?v=1.59.0"></script>
-<script src="data/questions/dgac/landing_gear_lights_and_doors.js?v=1.59.0"></script>
-<script src="data/questions/air_cond.js?v=1.59.0"></script>
-<script src="data/questions/electrical.js?v=1.59.0"></script>
-<script src="data/questions/flight_control.js?v=1.59.0"></script>
-<script src="data/questions/landing_gear.js?v=1.59.0"></script>
-<script src="data/questions/autoflight.js?v=1.59.0"></script>
-<script src="data/questions/apu_powerplant.js?v=1.59.0"></script>
-<script src="data/questions/fuel.js?v=1.59.0"></script>
-<script src="data/questions/operations_airbus.js?v=1.59.0"></script>
-<script src="data/questions/interview_technical.js?v=1.59.0"></script>
-<script src="data/questions/index.js?v=1.59.0"></script>
-<script src="data/english/mcq.js?v=1.59.0"></script>
-<script src="data/english/images.js?v=1.59.0"></script>
-<script src="data/english/listening.js?v=1.59.0"></script>
-<script src="data/english/roleplays.js?v=1.59.0"></script>
-<script src="data/english/pruebas.js?v=1.59.0"></script>
-<script src="data/english/index.js?v=1.59.0"></script>
-<script src="data/oral/core.js?v=1.59.0"></script>
-<script src="data/oral/performance.js?v=1.59.0"></script>
-<script src="data/oral/automation_procedures.js?v=1.59.0"></script>
-<script src="data/oral/index.js?v=1.59.0"></script>
-<script src="data/stations/aire.js?v=1.59.0"></script>
-<script src="data/stations/antihielo.js?v=1.59.0"></script>
-<script src="data/stations/apu.js?v=1.59.0"></script>
-<script src="data/stations/autoflight.js?v=1.59.0"></script>
-<script src="data/stations/combustible.js?v=1.59.0"></script>
-<script src="data/stations/comunicaciones.js?v=1.59.0"></script>
-<script src="data/stations/controles.js?v=1.59.0"></script>
-<script src="data/stations/electrico.js?v=1.59.0"></script>
-<script src="data/stations/fmgs.js?v=1.59.0"></script>
-<script src="data/stations/fuego.js?v=1.59.0"></script>
-<script src="data/stations/hidraulico.js?v=1.59.0"></script>
-<script src="data/stations/indicacion.js?v=1.59.0"></script>
-<script src="data/stations/performance.js?v=1.59.0"></script>
-<script src="data/stations/procedures.js?v=1.59.0"></script>
-<script src="data/stations/tren.js?v=1.59.0"></script>
-<script src="data/stations/route.js?v=1.59.0"></script>
-<script src="data/stations/index.js?v=1.59.0"></script>
-<script src="js/app.js?v=1.59.0"></script>
-<script src="js/oral.js?v=1.59.0"></script>
-<script src="js/needtoknow.js?v=1.59.0"></script>
-<script src="js/ingles.js?v=1.59.0"></script>
-<script src="js/inicio.js?v=1.59.0"></script>
-<script src="js/ruta.js?v=1.59.0"></script>
+<script src="data/questions/procedures.js?v=1.60.0"></script>
+<script src="data/questions/hydraulic.js?v=1.60.0"></script>
+<script src="data/questions/fire.js?v=1.60.0"></script>
+<script src="data/questions/ice_rain.js?v=1.60.0"></script>
+<script src="data/questions/comms_oxygen.js?v=1.60.0"></script>
+<script src="data/questions/indicating.js?v=1.60.0"></script>
+<script src="data/questions/dgac_bank.js?v=1.60.0"></script>
+<script src="data/questions/dgac/air_conditioning_and_pneumatic.js?v=1.60.0"></script>
+<script src="data/questions/dgac/autoflight_and_fms.js?v=1.60.0"></script>
+<script src="data/questions/dgac/communications_and_oxygen.js?v=1.60.0"></script>
+<script src="data/questions/dgac/electrical.js?v=1.60.0"></script>
+<script src="data/questions/dgac/fire_protection.js?v=1.60.0"></script>
+<script src="data/questions/dgac/fuel_and_hydraulic.js?v=1.60.0"></script>
+<script src="data/questions/dgac/indicating_and_recording.js?v=1.60.0"></script>
+<script src="data/questions/dgac/apu_and_powerplant.js?v=1.60.0"></script>
+<script src="data/questions/dgac/flight_controls.js?v=1.60.0"></script>
+<script src="data/questions/dgac/ice_and_rain_protection.js?v=1.60.0"></script>
+<script src="data/questions/dgac/landing_gear_lights_and_doors.js?v=1.60.0"></script>
+<script src="data/questions/air_cond.js?v=1.60.0"></script>
+<script src="data/questions/electrical.js?v=1.60.0"></script>
+<script src="data/questions/flight_control.js?v=1.60.0"></script>
+<script src="data/questions/landing_gear.js?v=1.60.0"></script>
+<script src="data/questions/autoflight.js?v=1.60.0"></script>
+<script src="data/questions/apu_powerplant.js?v=1.60.0"></script>
+<script src="data/questions/fuel.js?v=1.60.0"></script>
+<script src="data/questions/operations_airbus.js?v=1.60.0"></script>
+<script src="data/questions/interview_technical.js?v=1.60.0"></script>
+<script src="data/questions/index.js?v=1.60.0"></script>
+<script src="data/english/mcq.js?v=1.60.0"></script>
+<script src="data/english/images.js?v=1.60.0"></script>
+<script src="data/english/listening.js?v=1.60.0"></script>
+<script src="data/english/roleplays.js?v=1.60.0"></script>
+<script src="data/english/pruebas.js?v=1.60.0"></script>
+<script src="data/english/index.js?v=1.60.0"></script>
+<script src="data/oral/core.js?v=1.60.0"></script>
+<script src="data/oral/performance.js?v=1.60.0"></script>
+<script src="data/oral/automation_procedures.js?v=1.60.0"></script>
+<script src="data/oral/index.js?v=1.60.0"></script>
+<script src="data/stations/aire.js?v=1.60.0"></script>
+<script src="data/stations/antihielo.js?v=1.60.0"></script>
+<script src="data/stations/apu.js?v=1.60.0"></script>
+<script src="data/stations/autoflight.js?v=1.60.0"></script>
+<script src="data/stations/combustible.js?v=1.60.0"></script>
+<script src="data/stations/comunicaciones.js?v=1.60.0"></script>
+<script src="data/stations/controles.js?v=1.60.0"></script>
+<script src="data/stations/electrico.js?v=1.60.0"></script>
+<script src="data/stations/fmgs.js?v=1.60.0"></script>
+<script src="data/stations/fuego.js?v=1.60.0"></script>
+<script src="data/stations/hidraulico.js?v=1.60.0"></script>
+<script src="data/stations/indicacion.js?v=1.60.0"></script>
+<script src="data/stations/performance.js?v=1.60.0"></script>
+<script src="data/stations/procedures.js?v=1.60.0"></script>
+<script src="data/stations/tren.js?v=1.60.0"></script>
+<script src="data/stations/route.js?v=1.60.0"></script>
+<script src="data/stations/index.js?v=1.60.0"></script>
+<script src="js/app.js?v=1.60.0"></script>
+<script src="js/oral.js?v=1.60.0"></script>
+<script src="js/needtoknow.js?v=1.60.0"></script>
+<script src="js/ingles.js?v=1.60.0"></script>
+<script src="js/inicio.js?v=1.60.0"></script>
+<script src="js/ruta.js?v=1.60.0"></script>
+<script src="js/simelec.js?v=1.60.0"></script>
 </body>
 </html>

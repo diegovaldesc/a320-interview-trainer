@@ -17,7 +17,7 @@ and the lessons are in neutral Spanish. Progress lives in `localStorage`.
 
 1. `data/**` parts register pieces (`window.BANK_PARTS`, `ORAL_PARTS`, `ENGLISH_PARTS`, `STATION_PARTS`…).
 2. Each folder's `index.js` joins its parts into the global the app reads, then deletes the parts.
-3. `js/app.js` → `js/oral.js` → `js/needtoknow.js` → `js/ingles.js` → `js/inicio.js` (startup) → `js/ruta.js`.
+3. `js/app.js` → `js/oral.js` → `js/needtoknow.js` → `js/ingles.js` → `js/inicio.js` (startup) → `js/ruta.js` → `js/simelec.js`.
 
 The order matters. Function declarations are only visible to scripts that run later.
 
@@ -39,6 +39,7 @@ The order matters. Function declarations are only visible to scripts that run la
 | ICAO English section | `js/ingles.js` |
 | Startup (load state, integrity check, first render) | `js/inicio.js` |
 | Route: cover, map, stations, stars | `js/ruta.js` (+ `css/ruta.css`, prefix `rt-`) |
+| Electrical lab (interactive network simulator: switches, failures, what each bus is fed by) | `js/simelec.js` (engine `SIMELEC.solve` + screen), `css/simelec.css` (prefix `se-`), door `id="seGoLab"` on the cover, screen `id="seScreen"`; tests `tests/suite/14-simelec.js` (TESTING.md §39). Rules follow the Electrical stations (`ele-1`…`ele-10`): change the engine and those stations together. |
 | Screens (HTML) | `index.html`: `<section id="home|systemsFolder|detail|quiz|interview|oralVoice|ntk|ntkCard|results|weak|englishHub|englishPractice">`, route UI `id="rt…"` |
 | Styles | `css/app.css`, `css/ruta.css` |
 | PWA manifest and icons | `manifest.webmanifest`, `assets/icons/` |

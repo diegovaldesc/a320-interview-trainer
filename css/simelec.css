@@ -1,0 +1,71 @@
+/* Electrical lab (js/simelec.js): pantalla completa sobre la portada. Todo va con el prefijo se- para no chocar con el resto.
+   Usa las variables --rt-* de css/ruta.css. */
+.se-screen{position:fixed;inset:0;z-index:70;overflow:auto;background:var(--rt-bg);color:var(--rt-ink);font:16px/1.5 var(--rt-body);-webkit-font-smoothing:antialiased}
+.se-screen[hidden]{display:none}
+.se-screen :focus-visible{outline:3px solid var(--rt-gold);outline-offset:2px}
+.se-in{max-width:560px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top,0px)) 14px calc(28px + env(safe-area-inset-bottom,0px))}
+.se-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.se-head h1{flex:1;margin:0;font:700 24px/1.1 var(--rt-display);text-align:center}
+.se-back,.se-reset{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--rt-line);background:var(--rt-surface);color:var(--rt-ink);font:600 14px/1 var(--rt-display);letter-spacing:.04em}
+.se-lead{margin:0 0 10px;color:var(--rt-muted);font-size:15px}
+.se-pick{display:block;margin-bottom:10px}
+.se-pick span{display:block;margin-bottom:4px;font:600 12px/1 var(--rt-display);letter-spacing:.12em;text-transform:uppercase;color:var(--rt-muted)}
+.se-pick select{width:100%;min-height:46px;padding:0 10px;border-radius:12px;border:1px solid var(--rt-line);background:var(--rt-surface);color:var(--rt-ink);font:16px var(--rt-body)}
+.se-card{margin-bottom:10px;padding:12px 14px;border-radius:16px;background:var(--rt-surface);border:1px solid var(--rt-line)}
+.se-card h2{margin:0 0 6px;font:700 19px/1.15 var(--rt-display)}
+.se-card h3{margin:12px 0 4px;font:600 12px/1 var(--rt-display);letter-spacing:.12em;text-transform:uppercase;color:var(--rt-muted)}
+.se-card p{margin:6px 0}
+.se-diagram{padding:8px 6px 10px}
+.se-svg{display:block;width:100%;height:auto;max-height:78vh;touch-action:manipulation}
+.se-muted{color:var(--rt-muted)}
+
+/* Elementos del diagrama: verde = con energía; ámbar = sin energía (como la página ELEC); rojo = falla; gris = apagado o sin usar */
+.se-n{cursor:pointer}
+.se-n .se-box{fill:#EEF1F4;stroke:#A9B4BD;stroke-width:1.3}
+.se-n text{text-anchor:middle;fill:#14212B;pointer-events:none}
+.se-t1{font:700 10.5px var(--rt-body)}
+.se-t2{font:600 8.5px var(--rt-body);fill:#55687A!important}
+.se-n.se-on .se-box{fill:#E3F4EA;stroke:#2E9D5B;stroke-width:2}
+.se-n.se-off .se-box{fill:#FBF1DC;stroke:#C98500;stroke-width:1.6}
+.se-n.se-standby .se-box{fill:#FFFFFF;stroke:#2E7D9F;stroke-width:1.6;stroke-dasharray:4 3}
+.se-n.se-fault .se-box{fill:#FBEAE7;stroke:#AE4337;stroke-width:2;stroke-dasharray:3 2}
+.se-n.se-idle .se-box{fill:#EEF1F4;stroke:#A9B4BD}
+.se-n.se-cur .se-box{stroke:#1E3A4C;stroke-width:3}
+.se-n:hover .se-box{filter:brightness(.97)}
+.se-e{fill:none;stroke:#A9B4BD;stroke-width:1.4;stroke-dasharray:4 3;stroke-linejoin:round}
+.se-e.se-eon{stroke:#2E9D5B;stroke-width:3;stroke-dasharray:none}
+.se-e.se-edis{stroke:#C98500}
+.se-k{fill:#FFFFFF;stroke:#6B7C8A;stroke-width:1.2}
+.se-k.se-kon{fill:#2E9D5B;stroke:#2E9D5B}
+.se-legend{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;margin-top:4px;font-size:13px;color:var(--rt-muted)}
+.se-legend span{display:inline-flex;align-items:center;gap:6px}
+.se-lg{display:inline-block;width:16px;height:12px;border-radius:3px;border:2px solid}
+.se-lg-on{background:#E3F4EA;border-color:#2E9D5B}.se-lg-off{background:#FBF1DC;border-color:#C98500}
+.se-lg-stby{background:#fff;border:2px dashed #2E7D9F}.se-lg-fault{background:#FBEAE7;border:2px dashed #AE4337}
+
+/* Controles */
+.se-seg{display:flex;flex-wrap:wrap;gap:6px}
+.se-opt{flex:1 1 auto;min-height:44px;padding:6px 12px;border-radius:10px;border:1px solid var(--rt-line);background:var(--rt-surface);color:var(--rt-ink);font:600 14px/1.2 var(--rt-body)}
+.se-opt.se-sel{background:var(--rt-navy);border-color:var(--rt-navy);color:#fff}
+.se-opt:disabled{opacity:.45}
+
+/* Resultado */
+.se-state{margin:0 0 6px;font:600 14px/1.3 var(--rt-body)}
+.se-state.se-on{color:var(--rt-ok)}.se-state.se-off{color:var(--rt-mid)}.se-state.se-fault{color:var(--rt-bad)}.se-state.se-standby,.se-state.se-idle{color:var(--rt-muted)}
+.se-alerts{margin:0;padding:0;list-style:none;display:grid;gap:4px}
+.se-alerts li{padding:6px 10px;border-radius:8px;background:var(--rt-mid-bg);color:var(--rt-mid);font:700 14px/1.2 ui-monospace,Consolas,monospace}
+.se-lights{margin:8px 0 0;font-size:14px;color:var(--rt-bad)}
+.se-diff,.se-notes{margin:0;padding-left:18px}
+.se-diff li{margin:2px 0}.se-d-up{color:var(--rt-ok)}.se-d-down{color:var(--rt-bad)}.se-d-swap{color:var(--rt-ink)}
+.se-notes li{margin:5px 0}
+.se-galley{display:block;width:100%;margin:10px 0 0;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--rt-line);background:var(--rt-surface);color:var(--rt-ink);text-align:left;font:600 14px var(--rt-body)}
+.se-g-on{color:var(--rt-ok)}.se-g-shed{color:var(--rt-mid)}.se-g-off{color:var(--rt-muted)}
+@media (prefers-reduced-motion:no-preference){.se-n .se-box,.se-e{transition:fill .2s,stroke .2s,stroke-width .2s}}
+.se-hit{fill:transparent;stroke:none;pointer-events:all}
+.se-bar{display:grid;gap:8px;margin-bottom:10px}
+.se-bar .se-seg{flex-wrap:nowrap}
+.se-bar .se-opt{min-height:40px;padding:6px 8px;font-size:13px}
+.se-diagram[data-mode="fail"] .se-n:hover .se-box{stroke:#AE4337}
+.se-opt.se-m-fail.se-sel{background:#AE4337;border-color:#AE4337}
+.se-msg{margin:0 0 6px;font:700 15px/1.3 var(--rt-body);color:var(--rt-navy)}
+.se-n:focus-visible .se-box{stroke:#1E3A4C;stroke-width:3}

@@ -1599,6 +1599,40 @@ Nueve reportes revisados contra el FCOM:
 
 Mutación: con la clave del AC ESS BUS de vuelta en la C, REP-03 falla.
 
+## 39. Electrical lab: simulador de la red eléctrica (SIM-01 a SIM-09, 2026-12-02, 1.60.0)
+
+Pantalla nueva (`js/simelec.js`, `css/simelec.css`, acceso «Systems lab · Electrical» en la portada). Un motor
+puro (`SIMELEC.solve`) decide qué fuente alimenta cada bus a partir de los interruptores y las fallas, con las
+reglas de las estaciones de Electrical (ele-1 a ele-10). La pantalla dibuja el resultado y los propios dibujos del esquema son los botones:
+tocarlos enciende o apaga (modo Switch) o averia (modo Fail); no hay paneles de interruptores aparte. No guarda estado ni da estrellas. Archivo de la batería: `tests/suite/14-simelec.js`.
+
+- **SIM-01** — vuelo normal: un generador por lado, BTC abiertos, AC ESS del AC BUS 1, DC BAT y DC ESS del
+  TR 1, contactor DC BUS 2 – DC BAT abierto, ESS TR y baterías en reserva, SHED con energía.
+- **SIM-02** — prioridad y bus tie: el APU GEN toma el lado que falla con un solo BTC; sin APU, el otro
+  generador con los dos BTC y galley cortado; BUS TIE OFF deja el lado sin energía; EXT PWR en ON gana al APU GEN;
+  con los dos engine generators ni EXT PWR ni APU GEN alimentan; arranque con EXT PWR; EXT PWR solo en tierra.
+- **SIM-03** — falla del propio AC BUS 1: los BTC no lo alimentan; AC ESS al AC BUS 2 (Auto Switching, o ALTN
+  sin él); DC ESS por el ESS TR; el DC BUS 2 sostiene DC BUS 1 y DC BAT BUS.
+- **SIM-04** — un TR que falla lo reemplaza el otro y el ESS TR alimenta el DC ESS; sin los dos TR se pierden
+  DC BUS 1, DC BUS 2 y DC BAT BUS.
+- **SIM-05** — emergencia: EMER GEN a AC ESS y, por el ESS TR, a DC ESS (con sus SHED); en los primeros 8 s, con el
+  RAT detenido o con el EMER GEN fallado, baterías y static inverter y SHED sin energía; RAT que no se despliega
+  hasta MAN ON; perder un solo generador no despliega el RAT.
+- **SIM-06** — solo baterías: en tierra bajo 100 kt el DC BAT BUS va a las baterías; bajo 50 kt el inverter
+  alimenta solo el AC STAT INV BUS (y exige los dos BAT pb en AUTO); sobre 50 kt alimenta también el AC ESS; carga
+  por el BCL y BAT FAULT con contactor abierto y HOT BUS con energía.
+- **SIM-07** — coherencia entre motor y diagrama en todos los escenarios: cada nodo y conexión existe, cada nodo
+  tiene estado, ningún texto nombra un manual ni dice «misión».
+- **SIM-08** — pantalla: se abre desde la portada, todos los elementos están dibujados, no existen paneles de
+  interruptores ni de fallas fuera del esquema, un toque en GEN 1 cambia la fuente del AC BUS 1, no hay barra fija de buses,
+  los buses principales reflejan el escenario y Escape cierra.
+- **SIM-09** — toque directo: Switch enciende y apaga (ENG, GEN pb, BUS TIE, AC ESS FEED); un elemento que solo
+  falla (AC BUS, TR) se averia aunque el modo sea Switch; Fail cicla GEN (FAULT, IDG, normal), EMER GEN (falla, RAT
+  que no se despliega, 8 s, stall), BAT (BAT FAULT, carga baja); APU y EXT PWR avanzan por etapas, el EXT PWR no existe
+  en vuelo; un bus sin interruptor lo explica; el pb GALY & CAB y Reset funcionan.
+
+Mutación: sin la comprobación de falla del TR y sin la rama del EMER GEN, SIM-04, SIM-05 y SIM-08 fallan.
+
 ## Límite explícito de esta batería
 
 Todo lo anterior prueba que el *motor de coincidencia de palabras/frases* se

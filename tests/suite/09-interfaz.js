@@ -156,6 +156,17 @@
     var p=by("IF A PFD FAILS");ok(p&&p.correct===1&&/en todos los aviones/.test(p.expl),"PFD: automatico en todos los aviones");
     var st=RUTA.stations["ele-8"];ok(st&&st.cards.some(function(c){return /\*\*MSN 03032\*\*/.test(c.body)}),"la estacion del AC ESS FEED nombra el MSN 03032");
   });
+  T("8 REP-04 tercer lote de reportes: no break power transfer definido, arranque del APU (A y D ciertas), NW STRG DISC sin pin, tren solo Green, bombas del center tank sin contradicción, cambio de controlador de presurización y autoland con un AP",function(){
+    var dg=rawPool(DGAC_KEY);function by(s){return dg.find(function(q){return q.q.indexOf(s)===0})}
+    var n=by("ON GROUND, THE NO BREAK POWER TRANSFER");ok(n&&n.correct===3&&/sin ningún corte de energía/.test(n.expl)&&/transitorios/.test(n.expl),"NBPT: se explica que es");
+    var a=by("THE APU MAY BE STARTED UP TO WHAT ALTITUDE");ok(a&&a.correct===0&&/La A y la D son ciertas/.test(a.expl)&&/41 000 ft/.test(a.expl)&&/25 000 ft/.test(a.expl),"APU: A y D ciertas, se marca la A");
+    var w=by("DURING PUSHBACK, YOU START ENGINE #2");ok(w&&w.correct===3&&/La C no aplica/.test(w.expl)&&/desaparecería/.test(w.expl),"NW STRG DISC: por que no la C");
+    var g=by("WHICH HYDRAULIC SYSTEM(S) SUPPLY PRESSURE TO THE LANDING GEAR");ok(g&&g.correct===0&&/PTU/.test(g.expl)&&/gravity extension/.test(g.expl)&&/DSC-29-10-20/.test(g.src),"tren: Yellow solo via PTU");
+    var c=by("WITH FUEL IN THE CENTER TANK, THE CTR TK MODE SEL");ok(c&&c.correct===2&&/^No se contradicen/.test(c.expl),"center tank: no se contradicen");
+    var p=by("HOW CAN YOU CHANGE PRESSURIZATION CONTROLLERS");ok(p&&p.correct===1&&/La C no cambia de sistema/.test(p.expl)&&/LDG ELEV/.test(p.expl),"presurizacion: por que no la A ni la C");
+    var l=by("FOR AUTOLAND, BOTH A/PS MUST BE CONNECTED");ok(l&&l.correct===1&&/columna 4/.test(l.expl)&&/ROLL OUT/.test(l.expl),"autoland con un AP en el FMA");
+    var ok1=Object.keys(RUTA.stations).some(function(k){var s=RUTA.stations[k];return (s.test||[]).some(function(q){return /La A y la D son ciertas/.test(q.explanation||"")})});ok(ok1,"la estacion del APU usa la misma explicacion");
+  });
   T("8 DGAC-05 Autoflight and FMS revisada contra las fuentes: claves corregidas (D20, D22, D39, D68), explicaciones sin nombres de manuales y sin el recuadro de referencia",function(){
     reset();var sec=rawPool(DGAC_KEY+"|Autoflight and FMS");eq(sec.length,78,"78 preguntas en la seccion");
     function by(s){return sec.find(function(q){return q.q.indexOf(s)===0})}

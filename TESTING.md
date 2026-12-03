@@ -1599,6 +1599,29 @@ Nueve reportes revisados contra el FCOM:
 
 Mutación: con la clave del AC ESS BUS de vuelta en la C, REP-03 falla.
 
+## 39. Tercer lote de reportes de usuarios (REP-04, 2026-12-03, 1.59.1)
+
+Diez reportes revisados contra el FCOM. Ninguna clave cambia; siete explicaciones se completan:
+
+- **No break power transfer:** la explicación dice qué es (pasar la red de una fuente a otra sin corte) y que
+  la documentación describe, en cambio, transitorios aceptables al cambiar de fuente.
+- **Arranque del APU:** la A (toda la envolvente, hasta 41 000 ft) y la D (25 000 ft solo con baterías) son
+  ciertas; se marca la A porque no agrega condición. La estación del APU usa el mismo texto.
+- **NW STRG DISC ámbar:** por qué no la C (sin el pin el memo desaparece).
+- **Hidráulica del tren:** solo Green; el Yellow llega solo a través de PTU, y la gravity extension no usa hidráulica.
+- **Bombas del center tank:** la A y la B no se contradicen (cuándo funcionan y hasta cuándo). La estación
+  de Combustible usa el mismo texto.
+- **Cambio de controlador de presurización:** por qué no el MAN V/S CTL ni el LDG ELEV.
+- **Autoland:** con un AP, el FMA (columna 4) muestra CAT 1, CAT 2 o CAT 3 SINGLE y el AP sigue con LAND,
+  FLARE y ROLL OUT.
+
+Sin cambios: el APU bleed a 23 000 ft (ninguna fuente lo respalda), el reset del rudder trim y el antihielo de
+los estabilizadores (las explicaciones ya responden el reporte).
+
+**REP-04** comprueba cada caso.
+
+Mutación: con la explicación anterior del arranque del APU, REP-04 falla.
+
 ## Límite explícito de esta batería
 
 Todo lo anterior prueba que el *motor de coincidencia de palabras/frases* se

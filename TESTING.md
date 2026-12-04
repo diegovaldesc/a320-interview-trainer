@@ -1622,6 +1622,22 @@ los estabilizadores (las explicaciones ya responden el reporte).
 
 Mutación: con la explicación anterior del arranque del APU, REP-04 falla.
 
+## 40. Cuarto lote de reportes de usuarios (REP-05, 2026-12-04, 1.59.2)
+
+Dos reportes revisados contra el FCOM:
+
+- **BAT 1 y 2 pb:** pasa a la A. El enunciado trata de los BAT pb: se dejan en AUTO, con las luces apagadas
+  (la A). La B no es cierta para ellos: en OFF solo se abre el battery line contactor y el APU GEN no se
+  desenergiza. El examen marcaba la C (`exam_key`). DGAC-12 ahora cuenta dos claves cambiadas en APU.
+- **Luces del cockpit en emergencia eléctrica:** las dos preguntas con esas luces (Electrical y Landing gear,
+  lights and doors) se contradecían por los floodlights «left two columns only». Ahora usan el mismo criterio:
+  luz de domo derecha (única en línea con baterías) y brújula standby (DC ESS BUS, en los 307 aviones); los
+  floodlights no tienen ningún dato. La de Electrical pasa de la B a la D (`exam_key` B).
+
+**REP-05** comprueba los dos casos.
+
+Mutación: con la pregunta de Electrical de vuelta en la B, REP-05 falla.
+
 ## Límite explícito de esta batería
 
 Todo lo anterior prueba que el *motor de coincidencia de palabras/frases* se

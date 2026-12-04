@@ -167,6 +167,13 @@
     var l=by("FOR AUTOLAND, BOTH A/PS MUST BE CONNECTED");ok(l&&l.correct===1&&/columna 4/.test(l.expl)&&/ROLL OUT/.test(l.expl),"autoland con un AP en el FMA");
     var ok1=Object.keys(RUTA.stations).some(function(k){var s=RUTA.stations[k];return (s.test||[]).some(function(q){return /La A y la D son ciertas/.test(q.explanation||"")})});ok(ok1,"la estacion del APU usa la misma explicacion");
   });
+  T("8 REP-05 cuarto lote de reportes: BAT pb marca la A y las dos preguntas de luces en emergencia usan el mismo criterio",function(){
+    var dg=rawPool(DGAC_KEY);function by(s){return dg.find(function(q){return q.q.indexOf(s)===0})}
+    var b=by("BAT 1 AND 2 PUSH BUTTONS DO NOT NEED");ok(b&&b.correct===0&&b.exam_key===2&&/battery line contactor/.test(b.expl)&&/APU GEN no se desenergiza/.test(b.expl),"BAT pb: la A, el examen la C");
+    var l=dg.filter(function(q){return q.q.indexOf("WHAT COCKPIT LIGHTING IS AVAILABLE DURING AN EMERGENCY ELECTRICAL")===0});eq(l.length,2,"dos preguntas de luces");
+    l.forEach(function(q){var k=q.options[q.correct];ok(k.indexOf("LEFT TWO COLUMNS")<0&&/RIGHT SIDE/.test(k)&&/COMPASS/.test(k)&&/DC ESS BUS/.test(q.expl)&&/mismo criterio/.test(q.expl),"luces sin limitacion de columnas: "+q.q.slice(-30))});
+    ok(l.some(function(q){return q.exam_key===1}),"la de Electrical guarda la clave del examen (B)");
+  });
   T("8 DGAC-05 Autoflight and FMS revisada contra las fuentes: claves corregidas (D20, D22, D39, D68), explicaciones sin nombres de manuales y sin el recuadro de referencia",function(){
     reset();var sec=rawPool(DGAC_KEY+"|Autoflight and FMS");eq(sec.length,78,"78 preguntas en la seccion");
     function by(s){return sec.find(function(q){return q.q.indexOf(s)===0})}
@@ -244,7 +251,7 @@
     eq(sec.filter(function(q){return /^Examen/.test(q.src)}).length,0,"ninguna fuente queda solo como examen");
     function by(s){return sec.find(function(q){return q.q.indexOf(s)===0})}
     var a=by("WITH THE ENGINES OFF, IF THE AVAIL LIGHT");ok(a&&a.options[a.correct].indexOf("THE APU")===0&&a.exam_key===3,"APU AVAIL: clave el APU, la del examen (external power) guardada");
-    eq(sec.filter(function(q){return q.exam_key!==undefined}).length,1,"solo esa tiene otra clave en el examen");
+    eq(sec.filter(function(q){return q.exam_key!==undefined}).length,2,"solo esa y la de los BAT pb (REP-05) tienen otra clave en el examen");
     var b=by("THE APU MAY BE STARTED UP TO WHAT ALTITUDE");ok(b&&/25 000 ft/.test(b.expl)&&/41 000 ft/.test(b.expl),"arranque del APU: 41 000 ft normal, 25 000 ft solo baterias");
     var f=by("FIRE ON GROUND OR IN FLIGHT WILL CAUSE");ok(f&&/en vuelo/.test(f.expl)&&/APU FIRE pb/.test(f.expl),"FAULT del MASTER SW: en vuelo el fuego no apaga el APU solo");
     reset();
